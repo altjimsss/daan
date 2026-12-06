@@ -23,6 +23,7 @@ interface ProfileScreenProps {
   onRequestGps: () => void;
   onOpenShare: () => void;
   onOpenSaved: () => void;
+  onReplayOnboarding: () => void;
 }
 
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({
@@ -32,6 +33,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onRequestGps,
   onOpenShare,
   onOpenSaved,
+  onReplayOnboarding,
 }) => {
   const [approachingAlerts, setApproachingAlerts] = useState(true);
   const [showGlossary, setShowGlossary] = useState(false);
@@ -176,6 +178,21 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               </p>
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={onReplayOnboarding}
+            className="w-full flex items-center justify-between px-4 py-3.5 text-left"
+          >
+            <div className="flex items-center gap-3">
+              <Info className="w-4 h-4 text-[#101010]" />
+              <div>
+                <p className="text-sm font-bold text-[#101010]">Replay Onboarding</p>
+                <p className="text-xs text-[#858585]">View the 3-step DAAN intro guide</p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#858585]" />
+          </button>
 
           <button
             type="button"

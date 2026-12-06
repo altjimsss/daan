@@ -29,6 +29,8 @@ interface DaanMapProps {
   selectedPlace?: Place | null;
   activeRoute?: CommuteRoute | null;
   activeSegmentIndex?: number;
+  segmentProgress?: number | null; // 0..1 prototype simulation along active segment
+  bounceStop?: boolean;
   userLocation?: Coordinates | null;
   isGpsLive?: boolean;
   onSelectPlace?: (place: Place) => void;
@@ -43,6 +45,8 @@ export const DaanMap: React.FC<DaanMapProps> = ({
   selectedPlace,
   activeRoute,
   activeSegmentIndex = 0,
+  segmentProgress = null,
+  bounceStop = false,
   userLocation,
   isGpsLive = false,
   onSelectPlace,
@@ -56,6 +60,7 @@ export const DaanMap: React.FC<DaanMapProps> = ({
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
+  const progressLayerRef = useRef<L.LayerGroup | null>(null);
   const userLayerRef = useRef<L.LayerGroup | null>(null);
   const [mapStyle, setMapStyle] = useState<MapStyle>(darkMode ? 'dark' : 'osm');
 
@@ -80,6 +85,7 @@ export const DaanMap: React.FC<DaanMapProps> = ({
 
     markersLayerRef.current = L.layerGroup().addTo(map);
     routeLayerRef.current = L.layerGroup().addTo(map);
+    progressLayerRef.current = L.layerGroup().addTo(map);
     userLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
@@ -210,11 +216,18 @@ export const DaanMap: React.FC<DaanMapProps> = ({
       // Transfer / boarding node
       if (seg.path.length > 0) {
         const startPt = seg.path[0];
+        const isCurrentTargetStop = idx === activeSegmentIndex + 1 && bounceStop;
         const stopIcon = L.divIcon({
           className: 'daan-custom-marker',
-          html: `<div style="width:14px;height:14px;border-radius:9999px;background:#FFFFFF;border:3px solid #101010;"></div>`,
-          iconSize: [14, 14],
-          iconAnchor: [7, 7],
+          html: `<div class="${
+            isCurrentTargetStop ? 'daan-pin-bounce' : ''
+          }" style="width:${isCurrentTargetStop ? '20px' : '14px'};height:${
+            isCurrentTargetStop ? '20px' : '14px'
+          };border-radius:9999px;background:${
+            isCurrentTargetStop ? '#B6FF00' : '#FFFFFF'
+          };border:3px solid #101010;box-shadow:0 2px 8px rgba(0,0,0,0.25);"></div>`,
+          iconSize: isCurrentTargetStop ? [20, 20] : [14, 14],
+          iconAnchor: isCurrentTargetStop ? [10, 10] : [7, 7],
         });
         L.marker(startPt, { icon: stopIcon })
           .bindTooltip(`${seg.order}. ${seg.boardingPoint}`, { direction: 'top' })
@@ -226,10 +239,12 @@ export const DaanMap: React.FC<DaanMapProps> = ({
     const lastSeg = activeRoute.segments[activeRoute.segments.length - 1];
     if (lastSeg && lastSeg.path.length > 0) {
       const endPt = lastSeg.path[lastSeg.path.length - 1];
+      const isFinalBounce =
+        activeSegmentIndex === activeRoute.segments.length - 1 && bounceStop;
       const destIcon = L.divIcon({
         className: 'daan-custom-marker',
         html: `
-          <div style="
+          <div class="${isFinalBounce ? 'daan-pin-bounce' : ''}" style="
             display:flex;
             align-items:center;
             justify-content:center;
@@ -256,7 +271,56 @@ export const DaanMap: React.FC<DaanMapProps> = ({
     if (allCoords.length > 1) {
       map.fitBounds(L.latLngBounds(allCoords), { padding: [44, 44], maxZoom: 16 });
     }
-  }, [activeRoute, activeSegmentIndex]);
+  }, [activeRoute, activeSegmentIndex, bounceStop]);
+
+  // Render moving animated line + traveler dot along active segment (prototype simulation)
+  useEffect(() => {
+    const layer = progressLayerRef.current;
+    if (!layer) return;
+    layer.clearLayers();
+
+    if (!activeRoute || segmentProgress === null || segmentProgress <= 0) return;
+    const seg = activeRoute.segments[activeSegmentIndex];
+    if (!seg || seg.path.length < 2) return;
+
+    const pts = seg.path;
+    const totalSubSegs = pts.length - 1;
+    const scaled = Math.min(1, Math.max(0, segmentProgress)) * totalSubSegs;
+    const wholeIdx = Math.min(totalSubSegs - 1, Math.floor(scaled));
+    const frac = scaled - wholeIdx;
+
+    const drawnCoords: [number, number][] = pts.slice(0, wholeIdx + 1);
+    const p1 = pts[wholeIdx];
+    const p2 = pts[wholeIdx + 1];
+    const headPt: [number, number] = [
+      p1[0] + (p2[0] - p1[0]) * frac,
+      p1[1] + (p2[1] - p1[1]) * frac,
+    ];
+    drawnCoords.push(headPt);
+
+    // Glowing lime animated line
+    L.polyline(drawnCoords, {
+      color: '#B6FF00',
+      weight: 7,
+      opacity: 0.95,
+      lineCap: 'round',
+      lineJoin: 'round',
+    }).addTo(layer);
+
+    // Moving traveler indicator
+    const travelerIcon = L.divIcon({
+      className: 'daan-custom-marker',
+      html: `
+        <div style="position:relative;width:20px;height:20px;display:flex;align-items:center;justify-content:center;">
+          <div class="daan-gps-pulse" style="position:absolute;inset:0;border-radius:9999px;background:#B6FF00;"></div>
+          <div style="width:12px;height:12px;border-radius:9999px;background:#101010;border:2.5px solid #B6FF00;box-shadow:0 2px 6px rgba(0,0,0,0.35);position:relative;"></div>
+        </div>
+      `,
+      iconSize: [20, 20],
+      iconAnchor: [10, 10],
+    });
+    L.marker(headPt, { icon: travelerIcon }).addTo(layer);
+  }, [activeRoute, activeSegmentIndex, segmentProgress]);
 
   // Center on selected place if no active route
   useEffect(() => {

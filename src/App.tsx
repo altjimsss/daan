@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
 import { DaanLogo } from './components/DaanLogo';
 import { LiveShareSheet } from './components/LiveShareSheet';
+import { OnboardingScreen } from './components/OnboardingScreen';
 import {
   findRoutesForPair,
   SAMPLE_ACTIVITIES,
@@ -27,6 +28,10 @@ import type {
 
 export function App() {
   const [showSplash, setShowSplash] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem('daan_onboarding_done') !== '1';
+  });
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isNavigating, setIsNavigating] = useState(false);
@@ -207,6 +212,15 @@ export function App() {
     }));
   };
 
+  const handleCompleteOnboarding = () => {
+    try {
+      localStorage.setItem('daan_onboarding_done', '1');
+    } catch {
+      // Ignore storage errors
+    }
+    setShowOnboarding(false);
+  };
+
   if (showSplash) {
     return (
       <div className="min-h-dvh w-full max-w-[460px] mx-auto bg-[#B6FF00] text-[#101010] flex flex-col items-center justify-center p-6">
@@ -298,6 +312,7 @@ export function App() {
                   onRequestGps={handleRequestGps}
                   onOpenShare={() => setIsShareOpen(true)}
                   onOpenSaved={() => setActiveTab('activity')}
+                  onReplayOnboarding={() => setShowOnboarding(true)}
                 />
               )}
               </div>
@@ -318,6 +333,14 @@ export function App() {
           onStartShare={handleStartShare}
           onStopShare={handleStopShare}
         />
+
+        {showOnboarding && (
+          <OnboardingScreen
+            gps={gps}
+            onRequestGps={handleRequestGps}
+            onComplete={handleCompleteOnboarding}
+          />
+        )}
       </div>
     </div>
   );
