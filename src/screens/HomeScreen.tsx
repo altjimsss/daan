@@ -145,7 +145,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold text-[#101010] truncate">Where do you want to go?</p>
             <p className="text-xs text-[#858585] truncate">
-              From: {gps.status === 'active' ? 'Current GPS Location' : 'Mabini Public Plaza (Demo)'}
+              From: {gps.status === 'active' ? 'Current GPS Location' : 'Jollibee Mabini (Crossing)'}
             </p>
           </div>
           <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#101010] text-[#B6FF00]">

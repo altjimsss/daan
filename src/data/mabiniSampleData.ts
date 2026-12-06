@@ -696,13 +696,13 @@ export const SAMPLE_ROUTES: CommuteRoute[] = [
 export const SAMPLE_ACTIVITIES: ActivityEntry[] = [
   {
     id: 'act-1',
-    routeId: 'route-poblacion-anilao-1',
-    originName: 'Mabini Public Plaza',
+    routeId: 'route-jollibee-anilao-1',
+    originName: 'Jollibee Mabini',
     destinationName: 'Anilao Pier & Dive Port',
     destinationId: 'anilao-pier',
     dateLabel: 'Today · 8:15 AM',
-    modes: ['walk', 'jeepney'],
-    totalFarePhp: 15,
+    modes: ['walk', 'tricycle'],
+    totalFarePhp: 45,
     totalMinutes: 14,
     isSaved: true,
     isSampleData: true,

@@ -368,17 +368,21 @@ export const DaanMap: React.FC<DaanMapProps> = ({
       lineJoin: 'round',
     }).addTo(layer);
 
-    // Moving traveler indicator
+    // Moving traveler indicator with user avatar
     const travelerIcon = L.divIcon({
       className: 'daan-custom-marker',
       html: `
-        <div style="position:relative;width:20px;height:20px;display:flex;align-items:center;justify-content:center;">
+        <div style="position:relative;width:36px;height:36px;display:flex;align-items:center;justify-content:center;">
           <div class="daan-gps-pulse" style="position:absolute;inset:0;border-radius:9999px;background:#B6FF00;"></div>
-          <div style="width:12px;height:12px;border-radius:9999px;background:#101010;border:2.5px solid #B6FF00;box-shadow:0 2px 6px rgba(0,0,0,0.35);position:relative;"></div>
+          <img
+            src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&q=80"
+            alt="You"
+            style="width:30px;height:30px;border-radius:9999px;object-fit:cover;border:2.5px solid #B6FF00;box-shadow:0 4px 12px rgba(0,0,0,0.35);position:relative;background:#101010;"
+          />
         </div>
       `,
-      iconSize: [20, 20],
-      iconAnchor: [10, 10],
+      iconSize: [36, 36],
+      iconAnchor: [18, 18],
     });
     L.marker(headPt, { icon: travelerIcon }).addTo(layer);
 
@@ -413,23 +417,25 @@ export const DaanMap: React.FC<DaanMapProps> = ({
     if (!userLocation) return;
 
     const html = `
-      <div style="position:relative;width:24px;height:24px;display:flex;align-items:center;justify-content:center;">
+      <div style="position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;">
         ${
           isGpsLive
             ? '<div class="daan-gps-pulse" style="position:absolute;inset:0;border-radius:9999px;background:#B6FF00;"></div>'
             : ''
         }
-        <div style="width:14px;height:14px;border-radius:9999px;background:${
-          isGpsLive ? '#101010' : '#333333'
-        };border:3px solid #B6FF00;box-shadow:0 2px 6px rgba(0,0,0,0.3);position:relative;"></div>
+        <img
+          src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&q=80"
+          alt="Your location"
+          style="width:28px;height:28px;border-radius:9999px;object-fit:cover;border:2.5px solid #B6FF00;box-shadow:0 3px 10px rgba(0,0,0,0.32);position:relative;background:#101010;"
+        />
       </div>
     `;
 
     const icon = L.divIcon({
       className: 'daan-custom-marker',
       html,
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
+      iconSize: [34, 34],
+      iconAnchor: [17, 17],
     });
 
     L.marker([userLocation.lat, userLocation.lng], { icon })
