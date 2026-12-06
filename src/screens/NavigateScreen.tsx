@@ -12,9 +12,11 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import { DaanMap } from '../components/DaanMap';
-import { getModeIcon, TransportBadge } from '../components/TransportBadge';
-import type { CommuteRoute, GpsState, Place } from '../types/daan';
+import { DaanMap } from '@/components/DaanMap';
+import { getModeIcon, TransportBadge } from '@/components/TransportBadge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import type { CommuteRoute, GpsState, Place } from '@/types/daan';
 
 interface NavigateScreenProps {
   places: Place[];
@@ -83,7 +85,7 @@ export const NavigateScreen: React.FC<NavigateScreenProps> = ({
     const isLastStep = activeStepIndex === segments.length - 1;
 
     return (
-      <div className="fixed inset-0 z-50 bg-[#101010] text-white flex flex-col max-w-[460px] mx-auto">
+      <div className="fixed inset-0 z-50 bg-[#101010] text-white flex flex-col max-w-[460px] mx-auto animate-screen-enter">
         {/* Top Progress Header (Reference 1 & 2) */}
         <div className="px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 bg-[#101010]">
           <div className="flex items-center justify-between gap-3 mb-2.5">
@@ -257,8 +259,8 @@ export const NavigateScreen: React.FC<NavigateScreenProps> = ({
 
         {/* Full Journey Drawer */}
         {showFullJourney && (
-          <div className="fixed inset-0 z-[600] bg-black/70 flex items-end justify-center">
-            <div className="w-full max-w-[460px] bg-white text-[#101010] rounded-t-3xl p-5 max-h-[75dvh] overflow-y-auto">
+          <div className="fixed inset-0 z-[600] bg-black/70 backdrop-blur-[2px] flex items-end justify-center animate-backdrop-enter">
+            <div className="w-full max-w-[460px] bg-white text-[#101010] rounded-t-3xl p-5 max-h-[75dvh] overflow-y-auto animate-sheet-enter">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-base font-extrabold">Full Journey Steps</h2>
                 <button
@@ -372,8 +374,8 @@ export const NavigateScreen: React.FC<NavigateScreenProps> = ({
       </div>
 
       {/* Bottom Sheet Content */}
-      <div className="relative z-10 -mt-5 rounded-t-[26px] bg-white px-4 pt-4 pb-6 shadow-[0_-4px_20px_rgba(16,16,16,0.06)] flex-1">
-        <div className="w-10 h-1 bg-[#E0E0E0] rounded-full mx-auto mb-3.5" />
+      <div className="relative z-10 -mt-5 rounded-t-[28px] bg-white px-4 pt-2.5 pb-6 shadow-[0_-6px_24px_rgba(16,16,16,0.06)] flex-1">
+        <div className="w-9 h-[5px] bg-[#D1D1D6] rounded-full mx-auto mb-3.5" />
 
         {/* Route Alternatives Selector */}
         {routes.length > 1 && (
@@ -412,7 +414,7 @@ export const NavigateScreen: React.FC<NavigateScreenProps> = ({
         )}
 
         {/* Route Summary Header */}
-        <div className="rounded-2xl bg-[#F5F5F5] p-3.5 mb-4">
+        <Card className="bg-muted border-transparent p-3.5 mb-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="flex items-baseline gap-2">
@@ -446,7 +448,7 @@ export const NavigateScreen: React.FC<NavigateScreenProps> = ({
               <TransportBadge key={m} mode={m} compact />
             ))}
           </div>
-        </div>
+        </Card>
 
         {/* Visual Commuting Timeline: "Your Journey" */}
         <div className="mb-5">
@@ -525,22 +527,25 @@ export const NavigateScreen: React.FC<NavigateScreenProps> = ({
 
         {/* Primary Action Buttons */}
         <div className="flex items-center gap-2.5">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="lg"
             onClick={onOpenShare}
-            className="w-12 h-12 rounded-2xl bg-[#F5F5F5] border border-[#E5E5E5] flex items-center justify-center text-[#101010] shrink-0 active:scale-95"
+            className="w-12 px-0 bg-muted shrink-0"
             aria-label="Share live location"
           >
             <Share2 className="w-5 h-5" />
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="lg"
             onClick={handleStart}
-            className="flex-1 h-12 rounded-2xl bg-[#B6FF00] text-[#101010] font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-transform"
+            className="flex-1 font-extrabold"
           >
             <Navigation className="w-4 h-4 stroke-[2.5]" />
             <span>Start Step-by-Step Guide</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>

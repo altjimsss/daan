@@ -107,33 +107,52 @@ export const DaanMap: React.FC<DaanMapProps> = ({
       const isSelected = selectedPlace?.id === place.id;
       const isTerminal = place.category === 'terminal';
 
+      // Crisp inline SVG icon per category
+      const iconSvg = isTerminal
+        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>`
+        : place.category === 'beach'
+        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>`
+        : place.category === 'landmark'
+        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>`
+        : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+
+      const bgColor = isSelected ? '#101010' : isTerminal ? '#B6FF00' : '#FFFFFF';
+      const fgColor = isSelected ? '#B6FF00' : '#101010';
+      const ringColor = isSelected ? '#B6FF00' : '#FFFFFF';
+      const size = isSelected ? 38 : 32;
+
       const markerHtml = `
-        <div style="
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          width:${isSelected ? '34px' : '26px'};
-          height:${isSelected ? '34px' : '26px'};
-          border-radius:9999px;
-          background:${isSelected ? '#101010' : isTerminal ? '#B6FF00' : '#FFFFFF'};
-          border:2.5px solid ${isSelected ? '#B6FF00' : '#101010'};
-          box-shadow:0 2px 8px rgba(16,16,16,0.18);
-          transition:transform 0.15s ease;
-        ">
+        <div style="position:relative;display:flex;flex-direction:column;align-items:center;transform:translateY(-4px);">
           <div style="
-            width:${isSelected ? '10px' : '7px'};
-            height:${isSelected ? '10px' : '7px'};
-            border-radius:9999px;
-            background:${isSelected ? '#B6FF00' : '#101010'};
-          "></div>
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            width:${size}px;
+            height:${size}px;
+            border-radius:9999px 9999px 9999px 4px;
+            transform:rotate(-45deg);
+            background:${bgColor};
+            color:${fgColor};
+            border:2.5px solid ${ringColor};
+            box-shadow:0 6px 16px rgba(16,16,16,0.22), 0 0 0 1px rgba(16,16,16,0.08);
+          ">
+            <div style="transform:rotate(45deg);display:flex;align-items:center;justify-content:center;">
+              ${iconSvg}
+            </div>
+          </div>
+          ${
+            isSelected
+              ? `<div style="margin-top:4px;padding:2px 8px;border-radius:9999px;background:#101010;color:#FFFFFF;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.2);">${place.shortName}</div>`
+              : ''
+          }
         </div>
       `;
 
       const icon = L.divIcon({
         className: 'daan-custom-marker',
         html: markerHtml,
-        iconSize: isSelected ? [34, 34] : [26, 26],
-        iconAnchor: isSelected ? [17, 17] : [13, 13],
+        iconSize: [size, isSelected ? size + 24 : size + 6],
+        iconAnchor: [size / 2, size],
       });
 
       const marker = L.marker([place.coordinates.lat, place.coordinates.lng], { icon });
@@ -209,9 +228,25 @@ export const DaanMap: React.FC<DaanMapProps> = ({
       const endPt = lastSeg.path[lastSeg.path.length - 1];
       const destIcon = L.divIcon({
         className: 'daan-custom-marker',
-        html: `<div style="width:22px;height:22px;border-radius:9999px;background:#B6FF00;border:3px solid #101010;box-shadow:0 3px 10px rgba(0,0,0,0.25);"></div>`,
-        iconSize: [22, 22],
-        iconAnchor: [11, 11],
+        html: `
+          <div style="
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            width:34px;
+            height:34px;
+            border-radius:9999px 9999px 9999px 4px;
+            transform:rotate(-45deg);
+            background:#B6FF00;
+            color:#101010;
+            border:2.5px solid #101010;
+            box-shadow:0 6px 16px rgba(16,16,16,0.28);
+          ">
+            <div style="transform:rotate(45deg);width:10px;height:10px;border-radius:9999px;background:#101010;"></div>
+          </div>
+        `,
+        iconSize: [34, 34],
+        iconAnchor: [17, 34],
       });
       L.marker(endPt, { icon: destIcon })
         .bindTooltip(activeRoute.destinationName, { direction: 'top' })

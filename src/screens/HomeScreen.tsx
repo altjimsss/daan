@@ -11,10 +11,13 @@ import {
   Search,
   Share2,
 } from 'lucide-react';
-import { DaanLogo } from '../components/DaanLogo';
-import { DaanMap } from '../components/DaanMap';
-import { TransportBadge } from '../components/TransportBadge';
-import type { GpsState, LiveShareSession, Place, QuickPlace } from '../types/daan';
+import { DaanLogo } from '@/components/DaanLogo';
+import { DaanMap } from '@/components/DaanMap';
+import { TransportBadge } from '@/components/TransportBadge';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import type { GpsState, LiveShareSession, Place, QuickPlace } from '@/types/daan';
 
 interface HomeScreenProps {
   places: Place[];
@@ -71,34 +74,36 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
 
           <div className="pointer-events-auto flex items-center gap-2">
-            <button
+            <Button
               type="button"
+              size="sm"
+              variant={shareSession.isActive ? 'default' : 'secondary'}
               onClick={onOpenShare}
-              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold shadow-sm transition-transform active:scale-95 ${
-                shareSession.isActive
-                  ? 'bg-[#B6FF00] text-[#101010] border border-[#101010]'
-                  : 'bg-[#101010] text-white'
+              className={`rounded-full shadow-sm ${
+                shareSession.isActive ? 'border border-[#101010]' : 'text-white'
               }`}
             >
               <Radio className="w-3.5 h-3.5" />
               <span>{shareSession.isActive ? 'Sharing Live' : 'Share'}</span>
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              size="icon-sm"
+              variant="outline"
               onClick={onOpenProfile}
               aria-label="Open Profile"
-              className="w-9 h-9 rounded-full bg-white border border-[#E5E5E5] shadow-sm flex items-center justify-center text-xs font-extrabold text-[#101010] active:scale-95"
+              className="shadow-sm text-xs font-extrabold"
             >
               JC
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Main White Sheet Container */}
-      <div className="relative z-10 -mt-5 rounded-t-[26px] bg-white px-4 pt-4 pb-6 shadow-[0_-4px_20px_rgba(16,16,16,0.06)] flex-1">
-        {/* Drag handle */}
-        <div className="w-10 h-1 bg-[#E0E0E0] rounded-full mx-auto mb-4" />
+      <div className="relative z-10 -mt-5 rounded-t-[28px] bg-white px-4 pt-2.5 pb-6 shadow-[0_-6px_24px_rgba(16,16,16,0.06)] flex-1">
+        {/* iOS Grabber Handle */}
+        <div className="w-9 h-[5px] bg-[#D1D1D6] rounded-full mx-auto mb-3.5" />
 
         {/* Personalized Greeting + GPS Status */}
         <div className="flex items-start justify-between gap-3 mb-3.5">
@@ -209,9 +214,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <section className="mt-6">
           <div className="flex items-center justify-between mb-2.5">
             <h2 className="text-sm font-extrabold text-[#101010]">Popular in Mabini</h2>
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#F5F5F5] text-[#858585]">
-              Sample Data
-            </span>
+          <Badge variant="muted" size="sm">
+            Sample Data
+          </Badge>
           </div>
           <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
             {popularPlaces.map((place) => (
@@ -243,7 +248,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         {/* Local Commuting Guide & Live Share Banner */}
         <section className="mt-6 grid grid-cols-1 gap-3">
-          <div className="rounded-2xl bg-[#101010] text-white p-4 flex items-center justify-between gap-3">
+          <Card className="bg-[#101010] border-[#101010] text-white p-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#B6FF00] uppercase tracking-wider">
                 Kasama sa Byahe
@@ -253,17 +258,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 Let family or friends track your meet-up point.
               </p>
             </div>
-            <button
+            <Button
               type="button"
+              size="icon"
               onClick={onOpenShare}
-              className="shrink-0 w-10 h-10 rounded-full bg-[#B6FF00] text-[#101010] flex items-center justify-center active:scale-95"
               aria-label="Open live location sharing"
             >
               <Share2 className="w-4 h-4 stroke-[2.3]" />
-            </button>
-          </div>
+            </Button>
+          </Card>
 
-          <div className="rounded-2xl bg-[#F5F5F5] border border-[#EAEAEA] p-3.5 flex items-start gap-2.5">
+          <Card className="bg-[#F5F5F5] p-3.5 flex items-start gap-2.5">
             <Info className="w-4 h-4 text-[#333333] shrink-0 mt-0.5" />
             <p className="text-[11px] leading-relaxed text-[#555555]">
               <strong className="text-[#101010]">Prototype Notice:</strong> Mabini routes,
@@ -271,7 +276,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <span className="underline">sample demonstration data</span>. Always confirm exact
               pamasahe with the jeepney driver or TODA tricycle operator.
             </p>
-          </div>
+          </Card>
         </section>
       </div>
     </div>

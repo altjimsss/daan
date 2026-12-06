@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Check, Copy, Radio, Share2, ShieldCheck, StopCircle, Users, X } from 'lucide-react';
-import { DaanMap } from './DaanMap';
-import type { GpsState, LiveShareSession, Place } from '../types/daan';
+import { DaanMap } from '@/components/DaanMap';
+import { Button } from '@/components/ui/button';
+import type { GpsState, LiveShareSession, Place } from '@/types/daan';
 
 interface LiveShareSheetProps {
   isOpen: boolean;
@@ -68,10 +69,14 @@ export const LiveShareSheet: React.FC<LiveShareSheetProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[700] bg-black/60 flex items-end justify-center">
-      <div className="w-full max-w-[460px] bg-white rounded-t-3xl max-h-[90dvh] overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+    <div className="fixed inset-0 z-[700] bg-black/60 backdrop-blur-[2px] flex items-end justify-center animate-backdrop-enter">
+      <div className="w-full max-w-[460px] bg-white rounded-t-[28px] max-h-[90dvh] overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))] animate-sheet-enter">
+        {/* iOS Grabber Handle */}
+        <div className="pt-2.5 pb-1">
+          <div className="w-9 h-[5px] bg-[#D1D1D6] rounded-full mx-auto" />
+        </div>
         {/* Header */}
-        <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-[#F0F0F0]">
+        <div className="flex items-center justify-between px-5 pt-2 pb-3 border-b border-[#F0F0F0]">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-[#B6FF00] flex items-center justify-center">
               <Radio className="w-4 h-4 text-[#101010]" />
@@ -162,14 +167,15 @@ export const LiveShareSheet: React.FC<LiveShareSheetProps> = ({
                 </div>
               </div>
 
-              <button
+              <Button
                 type="button"
+                size="lg"
                 onClick={() => onStartShare(duration, selectedRecipients)}
-                className="w-full py-3.5 rounded-2xl bg-[#B6FF00] text-[#101010] text-sm font-extrabold flex items-center justify-center gap-2 active:scale-[0.98]"
+                className="w-full font-extrabold"
               >
                 <Share2 className="w-4 h-4" />
                 <span>Start Sharing Location</span>
-              </button>
+              </Button>
             </>
           ) : (
             <>
@@ -203,14 +209,16 @@ export const LiveShareSheet: React.FC<LiveShareSheetProps> = ({
                 </div>
               </div>
 
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="lg"
                 onClick={onStopShare}
-                className="w-full py-3.5 rounded-2xl bg-[#101010] text-white text-sm font-extrabold flex items-center justify-center gap-2 active:scale-[0.98]"
+                className="w-full text-white font-extrabold"
               >
                 <StopCircle className="w-4 h-4 text-[#B6FF00]" />
                 <span>Stop Sharing Location</span>
-              </button>
+              </Button>
             </>
           )}
 

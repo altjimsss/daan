@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpDown, Clock, Globe, Loader2, LocateFixed, MapPin, Search, X } from 'lucide-react';
-import { searchOsmPlaces } from '../services/osmService';
-import type { GpsState, Place } from '../types/daan';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { searchOsmPlaces } from '@/services/osmService';
+import type { GpsState, Place } from '@/types/daan';
 
 interface SearchScreenProps {
   places: Place[];
@@ -117,7 +119,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
   };
 
   return (
-    <div className="min-h-dvh bg-white flex flex-col">
+    <div className="min-h-dvh bg-white flex flex-col animate-sheet-enter">
       {/* Top Header + Origin/Destination Card */}
       <div className="px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-4 border-b border-[#EFEFEF] bg-white sticky top-0 z-20">
         <div className="flex items-center gap-3 mb-3">
@@ -142,7 +144,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
 
           <div className="flex-1 flex flex-col gap-2">
             <div className="relative">
-              <input
+              <Input
                 type="text"
                 value={originQuery}
                 onFocus={() => setActiveField('origin')}
@@ -151,11 +153,11 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                   setOriginQuery(e.target.value);
                 }}
                 placeholder="Starting point (Sakayan)"
-                className={`w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none transition-colors ${
+                className={
                   activeField === 'origin'
-                    ? 'bg-white border-2 border-[#101010]'
-                    : 'bg-[#F5F5F5] border border-[#E5E5E5]'
-                }`}
+                    ? 'bg-card border-2 border-[#101010]'
+                    : 'bg-muted border-border'
+                }
               />
               {originQuery && activeField === 'origin' && (
                 <button
@@ -170,7 +172,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
             </div>
 
             <div className="relative">
-              <input
+              <Input
                 type="text"
                 autoFocus
                 value={destinationQuery}
@@ -180,11 +182,11 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                   setDestinationQuery(e.target.value);
                 }}
                 placeholder="Where do you want to go?"
-                className={`w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none transition-colors ${
+                className={
                   activeField === 'destination'
-                    ? 'bg-white border-2 border-[#101010]'
-                    : 'bg-[#F5F5F5] border border-[#E5E5E5]'
-                }`}
+                    ? 'bg-card border-2 border-[#101010]'
+                    : 'bg-muted border-border'
+                }
               />
               {destinationQuery && (
                 <button
@@ -199,14 +201,16 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
             </div>
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon-sm"
             onClick={handleSwap}
             aria-label="Swap starting point and destination"
-            className="w-9 h-9 rounded-full bg-[#F5F5F5] border border-[#E5E5E5] flex items-center justify-center text-[#101010] active:scale-95"
+            className="bg-muted"
           >
             <ArrowUpDown className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
 
         {/* Current Location Shortcut */}

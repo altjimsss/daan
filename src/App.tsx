@@ -210,11 +210,13 @@ export function App() {
   if (showSplash) {
     return (
       <div className="min-h-dvh w-full max-w-[460px] mx-auto bg-[#B6FF00] text-[#101010] flex flex-col items-center justify-center p-6">
-        <DaanLogo variant="mark" size={88} className="text-[#101010]" />
-        <h1 className="text-3xl font-extrabold tracking-tight mt-4">DAAN</h1>
-        <p className="text-xs font-bold uppercase tracking-widest mt-1 opacity-80">
-          Mabini, Batangas · Step-by-Step Commute
-        </p>
+        <div className="animate-splash-pop flex flex-col items-center">
+          <DaanLogo variant="mark" size={88} className="text-[#101010]" />
+          <h1 className="text-3xl font-extrabold tracking-tight mt-4">DAAN</h1>
+          <p className="text-xs font-bold uppercase tracking-widest mt-1 opacity-80">
+            Mabini, Batangas · Step-by-Step Commute
+          </p>
+        </div>
       </div>
     );
   }
@@ -237,7 +239,8 @@ export function App() {
         ) : (
           <>
             <main className="flex-1 flex flex-col">
-              {activeTab === 'home' && (
+              <div key={activeTab} className="animate-screen-enter flex-1 flex flex-col">
+                {activeTab === 'home' && (
                 <HomeScreen
                   places={SAMPLE_PLACES}
                   quickPlaces={SAMPLE_QUICK_PLACES}
@@ -297,6 +300,7 @@ export function App() {
                   onOpenSaved={() => setActiveTab('activity')}
                 />
               )}
+              </div>
             </main>
 
             {!isNavigating && (

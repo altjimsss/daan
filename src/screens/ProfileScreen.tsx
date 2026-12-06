@@ -10,8 +10,11 @@ import {
   Radio,
   Shield,
 } from 'lucide-react';
-import { DaanLogo } from '../components/DaanLogo';
-import type { GpsState, LiveShareSession } from '../types/daan';
+import { DaanLogo } from '@/components/DaanLogo';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import type { GpsState, LiveShareSession } from '@/types/daan';
 
 interface ProfileScreenProps {
   gps: GpsState;
@@ -60,12 +63,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </div>
         )}
 
-        {/* Saved & Live Sharing */}
-        <section className="rounded-2xl bg-white border border-[#EAEAEA] divide-y divide-[#F0F0F0] overflow-hidden">
+        {/* Saved & Live Sharing (iOS Grouped Inset List) */}
+        <section className="rounded-2xl bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
           <button
             type="button"
             onClick={onOpenSaved}
-            className="w-full flex items-center justify-between px-4 py-3.5 text-left"
+            className="w-full flex items-center justify-between px-4 py-3.5 text-left active:bg-[#F5F5F5] transition-colors"
           >
             <div className="flex items-center gap-3">
               <Bookmark className="w-4 h-4 text-[#101010]" />
@@ -74,13 +77,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <p className="text-xs text-[#858585]">{savedCount} saved commutes</p>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-[#858585]" />
+            <ChevronRight className="w-4 h-4 text-[#C7C7CC]" />
           </button>
+
+          <div className="h-[1px] bg-[#EFEFF0] ml-11" />
 
           <button
             type="button"
             onClick={onOpenShare}
-            className="w-full flex items-center justify-between px-4 py-3.5 text-left"
+            className="w-full flex items-center justify-between px-4 py-3.5 text-left active:bg-[#F5F5F5] transition-colors"
           >
             <div className="flex items-center gap-3">
               <Radio className="w-4 h-4 text-[#101010]" />
@@ -93,15 +98,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </p>
               </div>
             </div>
-            <span
-              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                shareSession.isActive
-                  ? 'bg-[#B6FF00] text-[#101010]'
-                  : 'bg-[#F5F5F5] text-[#858585]'
-              }`}
+            <Badge
+              variant={shareSession.isActive ? 'default' : 'muted'}
+              size="sm"
             >
               {shareSession.isActive ? 'Live' : 'Off'}
-            </span>
+            </Badge>
           </button>
         </section>
 
@@ -115,21 +117,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <p className="text-xs text-[#858585]">Remind me before my babaan</p>
               </div>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={approachingAlerts}
-              onClick={() => setApproachingAlerts((v) => !v)}
-              className={`w-11 h-6 rounded-full p-0.5 transition-colors ${
-                approachingAlerts ? 'bg-[#B6FF00]' : 'bg-[#D4D4D4]'
-              }`}
-            >
-              <span
-                className={`block w-5 h-5 rounded-full bg-[#101010] transition-transform ${
-                  approachingAlerts ? 'translate-x-5' : 'translate-x-0'
-                }`}
-              />
-            </button>
+            <Switch
+              checked={approachingAlerts}
+              onCheckedChange={setApproachingAlerts}
+              aria-label="Toggle approaching-stop alerts"
+            />
           </div>
 
           <button
@@ -216,14 +208,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           )}
         </section>
 
-        <button
+        <Button
           type="button"
+          variant="outline"
           onClick={() => setSignedOutBanner(true)}
-          className="w-full flex items-center justify-center gap-2 rounded-2xl bg-white border border-[#EAEAEA] py-3.5 text-xs font-bold text-[#333333] active:scale-[0.99]"
+          className="w-full text-xs text-[#333333]"
         >
           <LogOut className="w-4 h-4" />
           <span>Sign Out (Demo)</span>
-        </button>
+        </Button>
       </div>
     </div>
   );

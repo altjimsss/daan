@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Bookmark, Clock, RotateCcw, Trash2 } from 'lucide-react';
-import { TransportBadge } from '../components/TransportBadge';
-import type { ActivityEntry } from '../types/daan';
+import { TransportBadge } from '@/components/TransportBadge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import type { ActivityEntry } from '@/types/daan';
 
 interface ActivityScreenProps {
   activities: ActivityEntry[];
@@ -23,18 +25,24 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
 
   return (
     <div className="min-h-full bg-[#F5F5F5] pb-24">
-      <header className="bg-white border-b border-[#EFEFEF] px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3.5 sticky top-0 z-10">
-        <div className="flex items-center justify-between">
+      <header className="bg-white/80 backdrop-blur-xl border-b border-black/5 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3.5 sticky top-0 z-10">
+        <div className="flex items-end justify-between gap-3">
           <div>
-            <h1 className="text-lg font-extrabold text-[#101010]">Activity</h1>
-            <p className="text-xs text-[#858585]">Recent & saved Mabini commutes</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#858585]">
+              Mabini, Batangas
+            </p>
+            <h1 className="text-[26px] font-extrabold tracking-tight text-[#101010] leading-tight">
+              Activity
+            </h1>
           </div>
-          <div className="inline-flex rounded-full bg-[#F5F5F5] p-1">
+          <div className="inline-flex rounded-xl bg-[#EFEFF0] p-1">
             <button
               type="button"
               onClick={() => setFilter('all')}
-              className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
-                filter === 'all' ? 'bg-[#101010] text-[#B6FF00]' : 'text-[#858585]'
+              className={`px-3.5 py-1 rounded-[9px] text-xs font-bold transition-all duration-200 ${
+                filter === 'all'
+                  ? 'bg-white text-[#101010] shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
+                  : 'text-[#6E6E73]'
               }`}
             >
               All
@@ -42,8 +50,10 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
             <button
               type="button"
               onClick={() => setFilter('saved')}
-              className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
-                filter === 'saved' ? 'bg-[#101010] text-[#B6FF00]' : 'text-[#858585]'
+              className={`px-3.5 py-1 rounded-[9px] text-xs font-bold transition-all duration-200 ${
+                filter === 'saved'
+                  ? 'bg-white text-[#101010] shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
+                  : 'text-[#6E6E73]'
               }`}
             >
               Saved
@@ -54,10 +64,7 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
 
       <div className="px-4 py-4 space-y-3">
         {visible.map((entry) => (
-          <div
-            key={entry.id}
-            className="rounded-2xl bg-white border border-[#EAEAEA] p-4 space-y-3"
-          >
+          <Card key={entry.id} className="p-4 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <span className="text-[11px] font-semibold text-[#858585]">
@@ -67,18 +74,16 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
                   {entry.originName} → {entry.destinationName}
                 </h2>
               </div>
-              <button
+              <Button
                 type="button"
+                size="icon-sm"
+                variant={entry.isSaved ? 'default' : 'muted'}
                 onClick={() => onToggleSave(entry.id)}
                 aria-label={entry.isSaved ? 'Remove from saved' : 'Save route'}
-                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                  entry.isSaved
-                    ? 'bg-[#B6FF00] text-[#101010]'
-                    : 'bg-[#F5F5F5] text-[#858585]'
-                }`}
+                className="w-8 h-8"
               >
                 <Bookmark className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
 
             <div className="flex items-center justify-between">
@@ -93,24 +98,28 @@ export const ActivityScreen: React.FC<ActivityScreenProps> = ({
             </div>
 
             <div className="flex items-center gap-2 pt-2 border-t border-[#F0F0F0]">
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={() => onRepeatTrip(entry)}
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-[#101010] text-[#B6FF00] py-2.5 text-xs font-bold active:scale-95"
+                className="flex-1"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Repeat Route</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="muted"
+                size="sm"
                 onClick={() => onRemoveEntry(entry.id)}
                 aria-label="Remove entry"
-                className="w-10 h-9 rounded-xl bg-[#F5F5F5] text-[#858585] hover:text-[#101010] flex items-center justify-center active:scale-95"
+                className="w-10 px-0 text-[#858585] hover:text-[#101010]"
               >
                 <Trash2 className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
         ))}
 
         {visible.length === 0 && (

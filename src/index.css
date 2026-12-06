@@ -1,6 +1,32 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
 @layer base {
   :root {
     --daan-lime: #B6FF00;
@@ -9,17 +35,52 @@
     --daan-light-gray: #F5F5F5;
     --daan-medium-gray: #858585;
     --daan-dark-gray: #333333;
+
+    /* shadcn/ui semantic tokens mapped to DAAN brand */
+    --background: #F5F5F5;
+    --foreground: #101010;
+    --card: #FFFFFF;
+    --card-foreground: #101010;
+    --popover: #FFFFFF;
+    --popover-foreground: #101010;
+    --primary: #B6FF00;
+    --primary-foreground: #101010;
+    --secondary: #101010;
+    --secondary-foreground: #B6FF00;
+    --muted: #F5F5F5;
+    --muted-foreground: #858585;
+    --accent: #F5F5F5;
+    --accent-foreground: #101010;
+    --destructive: #DC2626;
+    --destructive-foreground: #FFFFFF;
+    --border: #E5E5E5;
+    --input: #E5E5E5;
+    --ring: #101010;
+    --radius: 0.875rem;
+
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
 
+  * {
+    border-color: var(--border);
+  }
+
   html,
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Plus Jakarta Sans', system-ui, sans-serif;
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
-    background-color: #F5F5F5;
-    color: #101010;
+    -webkit-overflow-scrolling: touch;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  button,
+  nav,
+  [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   #root {
@@ -77,4 +138,70 @@
 
 .daan-gps-pulse {
   animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes splash-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-screen-enter {
+  animation: screen-enter 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.animate-sheet-enter {
+  animation: sheet-enter 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.animate-backdrop-enter {
+  animation: backdrop-enter 220ms ease-out both;
+}
+
+.animate-splash-pop {
+  animation: splash-pop 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.daan-custom-marker > div {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.daan-custom-marker:hover > div {
+  transform: translateY(-6px) scale(1.07) !important;
 }

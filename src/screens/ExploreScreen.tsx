@@ -1,8 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { MapPin, Navigation, Search, X } from 'lucide-react';
-import { DaanMap } from '../components/DaanMap';
-import { TransportBadge } from '../components/TransportBadge';
-import type { GpsState, Place, PlaceCategory } from '../types/daan';
+import { DaanMap } from '@/components/DaanMap';
+import { TransportBadge } from '@/components/TransportBadge';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import type { GpsState, Place, PlaceCategory } from '@/types/daan';
 
 interface ExploreScreenProps {
   places: Place[];
@@ -113,18 +116,16 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         {filtered.map((place) => {
           const isSelected = selectedPlace?.id === place.id;
           return (
-            <div
+            <Card
               key={place.id}
-              className={`rounded-2xl bg-white p-4 border transition-all ${
+              className={`p-4 transition-all ${
                 isSelected ? 'border-[#101010] shadow-sm' : 'border-[#EAEAEA]'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#B6FF00] text-[#101010]">
-                      {place.category}
-                    </span>
+                    <Badge size="xs">{place.category}</Badge>
                     <span className="text-xs font-medium text-[#858585]">
                       Brgy. {place.barangay}
                     </span>
@@ -152,24 +153,26 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               </div>
 
               <div className="grid grid-cols-2 gap-2 mt-3.5 pt-3 border-t border-[#F0F0F0]">
-                <button
+                <Button
                   type="button"
+                  variant="muted"
+                  size="sm"
                   onClick={() => setSelectedPlace(place)}
-                  className="flex items-center justify-center gap-1.5 rounded-xl bg-[#F5F5F5] py-2.5 text-xs font-bold text-[#101010] active:scale-95"
                 >
                   <MapPin className="w-3.5 h-3.5" />
                   <span>View on Map</span>
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => onGetDirections(place)}
-                  className="flex items-center justify-center gap-1.5 rounded-xl bg-[#101010] py-2.5 text-xs font-bold text-[#B6FF00] active:scale-95"
                 >
                   <Navigation className="w-3.5 h-3.5" />
                   <span>Commute Here</span>
-                </button>
+                </Button>
               </div>
-            </div>
+            </Card>
           );
         })}
 
