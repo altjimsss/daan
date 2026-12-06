@@ -404,21 +404,21 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             className="absolute inset-0 z-10 pointer-events-none transition-transform duration-[2800ms] ease-[cubic-bezier(0.22,1,0.36,1)] flex w-[300%]"
             style={{ transform: `translateX(-${(step * 100) / 3}%)` }}
           >
-            <div className="w-1/3 h-full flex items-center justify-center pb-8">
+            <div className="w-1/3 h-full flex items-center justify-center pb-8 pl-4">
               <img
                 src="/onboard-1.webp"
                 alt="Commuter checking DAAN route"
                 className="w-[235px] h-auto object-contain select-none"
               />
             </div>
-            <div className="w-1/3 h-full flex items-center justify-center pb-8">
+            <div className="w-1/3 h-full flex items-center justify-center pb-8 pl-4">
               <img
                 src="/onboard-2.webp"
                 alt="Tricycle, jeepney, and bus"
                 className="w-[260px] h-auto object-contain select-none"
               />
             </div>
-            <div className="w-1/3 h-full flex items-center justify-center pb-8">
+            <div className="w-1/3 h-full flex items-center justify-center pb-8 pl-4">
               <img
                 src="/onboard-3.webp"
                 alt="Live location sharing on DAAN"
