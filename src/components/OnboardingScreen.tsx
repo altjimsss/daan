@@ -219,10 +219,10 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
       <div className="relative w-full max-w-[460px] h-dvh bg-[#1F1F1F] overflow-hidden flex flex-col">
         {/* Top Dark Aesthetic Street-Grid + Continuous Winding Vector Stage */}
         <div className="relative flex-1 min-h-[54%] overflow-hidden bg-[#1B1B1D]">
-          {/* Custom Zero-API-Key Minimalist Dark Street-Grid & Coastline SVG */}
+          {/* Custom Zero-API-Key Minimalist Dark Street-Grid & Coastline SVG + Embedded Stickers */}
           <div
-            className="absolute inset-y-0 left-0 z-0 pointer-events-none transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{ transform: `translateX(-${Math.round(panX * 0.45)}px)` }}
+            className="absolute inset-y-0 left-0 z-0 pointer-events-none transition-transform duration-[2800ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ transform: `translateX(-${Math.round(panX * 0.85)}px)` }}
           >
             <svg
               width="1200"
@@ -391,34 +391,32 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             </svg>
           </div>
 
-          {/* Foreground Stickers (z-10 behind bottom sheet, positioned cleanly in stage) */}
-          <div className="absolute inset-x-0 bottom-8 z-10 flex justify-center px-6 pointer-events-none">
-            {step === 0 && (
+          {/* Panning DAAN Stickers Layer (z-10: higher than z-[5] vector, behind z-20 bottom card, 100% centered per slide) */}
+          <div
+            className="absolute inset-0 z-10 pointer-events-none transition-transform duration-[2800ms] ease-[cubic-bezier(0.22,1,0.36,1)] flex w-[300%]"
+            style={{ transform: `translateX(-${(step * 100) / 3}%)` }}
+          >
+            <div className="w-1/3 h-full flex items-center justify-center pb-8">
               <img
-                key="sticker-0"
                 src="/onboard-1.webp"
                 alt="Commuter checking DAAN route"
-                className="w-[235px] h-auto object-contain animate-screen-enter select-none"
+                className="w-[235px] h-auto object-contain select-none"
               />
-            )}
-
-            {step === 1 && (
+            </div>
+            <div className="w-1/3 h-full flex items-center justify-center pb-8">
               <img
-                key="sticker-1"
                 src="/onboard-2.webp"
                 alt="Tricycle, jeepney, and bus"
-                className="w-[265px] h-auto object-contain animate-screen-enter select-none"
+                className="w-[260px] h-auto object-contain select-none"
               />
-            )}
-
-            {step === 2 && (
+            </div>
+            <div className="w-1/3 h-full flex items-center justify-center pb-8">
               <img
-                key="sticker-2"
                 src="/onboard-3.webp"
                 alt="Live location sharing on DAAN"
-                className="w-[240px] h-auto object-contain animate-screen-enter select-none"
+                className="w-[235px] h-auto object-contain select-none"
               />
-            )}
+            </div>
           </div>
         </div>
 
