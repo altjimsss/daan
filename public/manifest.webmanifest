@@ -1,0 +1,18 @@
+{
+  "name": "DAAN — Filipino Commuting & Navigation",
+  "short_name": "DAAN",
+  "description": "Local-first commuting and step-by-step public transportation guide for Mabini, Batangas and Filipino commuters.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#B6FF00",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
