@@ -63,6 +63,8 @@ export const DaanMap: React.FC<DaanMapProps> = ({
   const progressLayerRef = useRef<L.LayerGroup | null>(null);
   const userLayerRef = useRef<L.LayerGroup | null>(null);
   const [mapStyle, setMapStyle] = useState<MapStyle>(darkMode ? 'dark' : 'osm');
+  const [cameraFollow, setCameraFollow] = useState(true);
+  const lastPanAtRef = useRef<number>(0);
 
   const activeStyle: MapStyle = darkMode ? 'dark' : mapStyle;
 
@@ -89,6 +91,10 @@ export const DaanMap: React.FC<DaanMapProps> = ({
     userLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
+    map.on('dragstart', () => {
+      setCameraFollow(false);
+    });
+
     return () => {
       map.remove();
       mapRef.current = null;
@@ -108,6 +114,7 @@ export const DaanMap: React.FC<DaanMapProps> = ({
     if (!layer || !map) return;
 
     layer.clearLayers();
+    if (activeRoute) return;
 
     places.forEach((place) => {
       const isSelected = selectedPlace?.id === place.id;
@@ -174,7 +181,7 @@ export const DaanMap: React.FC<DaanMapProps> = ({
 
       marker.addTo(layer);
     });
-  }, [places, selectedPlace, onSelectPlace]);
+  }, [places, selectedPlace, activeRoute, onSelectPlace]);
 
   // Render active route polylines and transfer stops
   useEffect(() => {
@@ -186,6 +193,9 @@ export const DaanMap: React.FC<DaanMapProps> = ({
     if (!activeRoute) return;
 
     const allCoords: [number, number][] = [];
+
+    const isSimulating = segmentProgress !== null;
+    const hasReachedCurrentEnd = isSimulating && segmentProgress >= 0.96;
 
     activeRoute.segments.forEach((seg, idx) => {
       const isWalk = seg.mode === 'walk';
@@ -213,51 +223,93 @@ export const DaanMap: React.FC<DaanMapProps> = ({
 
       seg.path.forEach((pt) => allCoords.push(pt));
 
-      // Transfer / boarding node
-      if (seg.path.length > 0) {
+      // Mode-specific boarding / transfer pin (Walk, Jeepney, Tricycle, Bus, Boat)
+      // During simulation, only reveal once reached!
+      const isReachedStop =
+        !isSimulating ||
+        idx <= activeSegmentIndex ||
+        (idx === activeSegmentIndex + 1 && hasReachedCurrentEnd);
+
+      if (seg.path.length > 0 && isReachedStop) {
         const startPt = seg.path[0];
         const isCurrentTargetStop = idx === activeSegmentIndex + 1 && bounceStop;
+
+        const modeIconSvg =
+          seg.mode === 'walk'
+            ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/></svg>`
+            : seg.mode === 'jeepney' || seg.mode === 'bus'
+            ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>`
+            : seg.mode === 'tricycle'
+            ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>`
+            : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/></svg>`;
+
+        const pinBg =
+          seg.mode === 'jeepney'
+            ? '#B6FF00'
+            : seg.mode === 'walk'
+            ? '#FFFFFF'
+            : '#101010';
+        const pinFg =
+          seg.mode === 'jeepney' || seg.mode === 'walk' ? '#101010' : '#B6FF00';
+        const pinBorder = seg.mode === 'walk' ? '#101010' : '#FFFFFF';
+        const pinSize = isCurrentTargetStop ? 34 : 28;
+
         const stopIcon = L.divIcon({
           className: 'daan-custom-marker',
           html: `<div class="${
             isCurrentTargetStop ? 'daan-pin-bounce' : ''
-          }" style="width:${isCurrentTargetStop ? '20px' : '14px'};height:${
-            isCurrentTargetStop ? '20px' : '14px'
-          };border-radius:9999px;background:${
-            isCurrentTargetStop ? '#B6FF00' : '#FFFFFF'
-          };border:3px solid #101010;box-shadow:0 2px 8px rgba(0,0,0,0.25);"></div>`,
-          iconSize: isCurrentTargetStop ? [20, 20] : [14, 14],
-          iconAnchor: isCurrentTargetStop ? [10, 10] : [7, 7],
+          }" style="
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            width:${pinSize}px;
+            height:${pinSize}px;
+            border-radius:9999px;
+            background:${pinBg};
+            color:${pinFg};
+            border:2.5px solid ${pinBorder};
+            box-shadow:0 4px 12px rgba(16,16,16,0.25), 0 0 0 1px rgba(16,16,16,0.12);
+          ">${modeIconSvg}</div>`,
+          iconSize: [pinSize, pinSize],
+          iconAnchor: [pinSize / 2, pinSize / 2],
         });
         L.marker(startPt, { icon: stopIcon })
-          .bindTooltip(`${seg.order}. ${seg.boardingPoint}`, { direction: 'top' })
+          .bindTooltip(`${seg.order}. ${seg.mode.toUpperCase()} · ${seg.boardingPoint}`, {
+            direction: 'top',
+          })
           .addTo(layer);
       }
     });
 
-    // Destination pin
+    // Destination pin: during simulation, only show once the user reaches the final point!
     const lastSeg = activeRoute.segments[activeRoute.segments.length - 1];
-    if (lastSeg && lastSeg.path.length > 0) {
+    const isFinalLegReached =
+      !isSimulating ||
+      (activeSegmentIndex === activeRoute.segments.length - 1 && hasReachedCurrentEnd);
+
+    if (lastSeg && lastSeg.path.length > 0 && isFinalLegReached) {
       const endPt = lastSeg.path[lastSeg.path.length - 1];
       const isFinalBounce =
         activeSegmentIndex === activeRoute.segments.length - 1 && bounceStop;
       const destIcon = L.divIcon({
         className: 'daan-custom-marker',
         html: `
-          <div class="${isFinalBounce ? 'daan-pin-bounce' : ''}" style="
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            width:34px;
-            height:34px;
-            border-radius:9999px 9999px 9999px 4px;
-            transform:rotate(-45deg);
-            background:#B6FF00;
-            color:#101010;
-            border:2.5px solid #101010;
-            box-shadow:0 6px 16px rgba(16,16,16,0.28);
-          ">
-            <div style="transform:rotate(45deg);width:10px;height:10px;border-radius:9999px;background:#101010;"></div>
+          <div class="${isFinalBounce ? 'daan-pin-bounce' : ''}" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;">
+            <div style="
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              width:34px;
+              height:34px;
+              border-radius:9999px 9999px 9999px 4px;
+              transform:rotate(-45deg);
+              background:#B6FF00;
+              color:#101010;
+              border:2.5px solid #101010;
+              box-shadow:0 6px 16px rgba(16,16,16,0.28);
+            ">
+              <div style="transform:rotate(45deg);width:10px;height:10px;border-radius:9999px;background:#101010;"></div>
+            </div>
           </div>
         `,
         iconSize: [34, 34],
@@ -268,15 +320,24 @@ export const DaanMap: React.FC<DaanMapProps> = ({
         .addTo(layer);
     }
 
-    if (allCoords.length > 1) {
+    // Camera framing: fit full route only in preview mode (when not actively simulating)
+    if (allCoords.length > 1 && !isSimulating) {
       map.fitBounds(L.latLngBounds(allCoords), { padding: [44, 44], maxZoom: 16 });
     }
-  }, [activeRoute, activeSegmentIndex, bounceStop]);
+  }, [activeRoute, activeSegmentIndex, segmentProgress, bounceStop]);
+
+  // Re-enable camera follow when starting a new route or step
+  useEffect(() => {
+    if (segmentProgress !== null) {
+      setCameraFollow(true);
+    }
+  }, [activeRoute?.id, activeSegmentIndex]);
 
   // Render moving animated line + traveler dot along active segment (prototype simulation)
   useEffect(() => {
     const layer = progressLayerRef.current;
-    if (!layer) return;
+    const map = mapRef.current;
+    if (!layer || !map) return;
     layer.clearLayers();
 
     if (!activeRoute || segmentProgress === null || segmentProgress <= 0) return;
@@ -320,7 +381,21 @@ export const DaanMap: React.FC<DaanMapProps> = ({
       iconAnchor: [10, 10],
     });
     L.marker(headPt, { icon: travelerIcon }).addTo(layer);
-  }, [activeRoute, activeSegmentIndex, segmentProgress]);
+
+    // Smooth camera follow tracking the moving traveler
+    if (cameraFollow) {
+      const now = Date.now();
+      if (now - lastPanAtRef.current > 140) {
+        lastPanAtRef.current = now;
+        const targetZoom = Math.max(map.getZoom(), 16);
+        map.setView(headPt, targetZoom, {
+          animate: true,
+          duration: 0.25,
+          noMoveStart: true,
+        });
+      }
+    }
+  }, [activeRoute, activeSegmentIndex, segmentProgress, cameraFollow]);
 
   // Center on selected place if no active route
   useEffect(() => {
@@ -368,6 +443,7 @@ export const DaanMap: React.FC<DaanMapProps> = ({
   const handleZoomOut = () => mapRef.current?.zoomOut();
   const handleRecenter = () => {
     if (!mapRef.current) return;
+    setCameraFollow(true);
     if (userLocation) {
       mapRef.current.setView([userLocation.lat, userLocation.lng], 15, { animate: true });
     } else {

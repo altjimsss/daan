@@ -45,8 +45,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {/* Header */}
       <header className="bg-[#101010] text-white px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-6">
         <div className="flex items-center gap-3.5">
-          <div className="w-14 h-14 rounded-full bg-[#B6FF00] text-[#101010] flex items-center justify-center text-lg font-extrabold shrink-0">
-            JC
+          <div className="w-14 h-14 rounded-full bg-[#B6FF00] p-0.5 shrink-0 overflow-hidden">
+            <img
+              src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&q=80"
+              alt="Juan Commuter avatar"
+              className="w-full h-full rounded-full object-cover"
+            />
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-extrabold truncate">Juan Commuter</h1>

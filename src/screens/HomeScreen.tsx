@@ -92,9 +92,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               variant="outline"
               onClick={onOpenProfile}
               aria-label="Open Profile"
-              className="shadow-sm text-xs font-extrabold"
+              className="shadow-sm overflow-hidden p-0 border-2 border-white"
             >
-              JC
+              <img
+                src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&q=80"
+                alt="Juan Commuter avatar"
+                className="w-full h-full object-cover"
+              />
             </Button>
           </div>
         </div>

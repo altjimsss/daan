@@ -37,8 +37,12 @@ export function App() {
   const [isNavigating, setIsNavigating] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
 
-  const [origin, setOrigin] = useState<Place>(SAMPLE_PLACES[0]); // Mabini Poblacion
-  const [destination, setDestination] = useState<Place>(SAMPLE_PLACES[2]); // Anilao Pier
+  const [origin, setOrigin] = useState<Place>(
+    SAMPLE_PLACES.find((p) => p.id === 'jollibee-mabini') ?? SAMPLE_PLACES[0]
+  ); // Jollibee Mabini (Sitio Crossing)
+  const [destination, setDestination] = useState<Place>(
+    SAMPLE_PLACES.find((p) => p.id === 'anilao-pier') ?? SAMPLE_PLACES[2]
+  ); // Anilao Pier
   const [recentPlaceIds, setRecentPlaceIds] = useState<string[]>([
     'anilao-pier',
     'gulugod-baboy-trail',
@@ -50,43 +54,64 @@ export function App() {
     () => findRoutesForPair(origin, destination),
     [origin, destination]
   );
-  const [osrmPath, setOsrmPath] = useState<[number, number][] | null>(null);
+  const [snappedPaths, setSnappedPaths] = useState<Record<string, [number, number][][]>>({});
 
   useEffect(() => {
     const controller = new AbortController();
-    setOsrmPath(null);
-    fetchOsmRouteGeometry(origin.coordinates, destination.coordinates, 'driving', controller.signal)
-      .then((res) => {
-        if (res && !controller.signal.aborted) {
-          setOsrmPath(res.path);
+    setSnappedPaths({});
+
+    // Snap each segment individually so multi-leg routes stay 100% connected end-to-end
+    Promise.all(
+      baseRoutes.map(async (route) => {
+        const segPaths = await Promise.all(
+          route.segments.map(async (seg) => {
+            if (seg.path.length < 2) return seg.path;
+            const start = seg.path[0];
+            const end = seg.path[seg.path.length - 1];
+            const profile = seg.mode === 'walk' ? 'foot' : 'driving';
+            try {
+              const res = await fetchOsmRouteGeometry(
+                { lat: start[0], lng: start[1] },
+                { lat: end[0], lng: end[1] },
+                profile,
+                controller.signal
+              );
+              if (res && res.path.length >= 2) {
+                // Ensure exact endpoint continuity with the segment's boarding/dropoff nodes
+                return [start, ...res.path, end];
+              }
+            } catch {
+              // Fallback to sample path
+            }
+            return seg.path;
+          })
+        );
+        return [route.id, segPaths] as const;
+      })
+    )
+      .then((entries) => {
+        if (!controller.signal.aborted) {
+          setSnappedPaths(Object.fromEntries(entries));
         }
       })
-      .catch(() => {
-        // Fallback silently to sample segment coordinates
-      });
+      .catch(() => {});
+
     return () => controller.abort();
-  }, [origin, destination]);
+  }, [baseRoutes]);
 
   const routes = useMemo(() => {
-    if (!osrmPath || osrmPath.length < 2) return baseRoutes;
     return baseRoutes.map((route) => {
-      if (route.segments.length === 1) {
-        return {
-          ...route,
-          segments: [{ ...route.segments[0], path: osrmPath }],
-        };
-      }
-      // Snap main transit leg to real OSRM road geometry
-      const mainIdx = route.segments.findIndex((s) => s.mode !== 'walk');
-      if (mainIdx === -1) return route;
+      const segPaths = snappedPaths[route.id];
+      if (!segPaths) return route;
       return {
         ...route,
-        segments: route.segments.map((seg, i) =>
-          i === mainIdx ? { ...seg, path: osrmPath } : seg
-        ),
+        segments: route.segments.map((seg, i) => ({
+          ...seg,
+          path: segPaths[i] ?? seg.path,
+        })),
       };
     });
-  }, [baseRoutes, osrmPath]);
+  }, [baseRoutes, snappedPaths]);
 
   const [selectedRouteId, setSelectedRouteId] = useState<string>(routes[0].id);
 
