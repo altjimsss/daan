@@ -167,16 +167,10 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   useEffect(() => {
     if (!hasStartedDraw) return;
 
-    // Stop slightly before the off-screen/under-card tail on each slide so the jeepney stays clearly visible
-    const visibleStops: [number, number, number] = [
-      ratios[0] * 0.78,
-      ratios[0] + (ratios[1] - ratios[0]) * 0.86,
-      ratios[1] + (1 - ratios[1]) * 0.82,
-    ];
-    const targetNorm = 1000 * visibleStops[step];
+    const targetNorm = 1000 * ratios[step];
     const startNorm = currentNormRef.current;
-    const duration = 1850;
-    const startDelay = 120;
+    const duration = 3600;
+    const startDelay = 180;
     const startTime = performance.now() + startDelay;
 
     const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -217,10 +211,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
     };
   }, [hasStartedDraw, step, ratios]);
 
-  // Scale vector cleanly into the visible upper map stage so the jeepney never hides behind the bottom card
-  const STAGE_SCALE = 0.72;
   const dashOffset = Math.max(0, 1000 - animNormalized);
-  const panX = useMemo(() => PAN_TARGETS[step] * STAGE_SCALE, [step]);
+  const panX = useMemo(() => PAN_TARGETS[step], [step]);
 
   const handleNext = () => {
     if (isLast) {
@@ -331,14 +323,14 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             )}
           </div>
 
-          {/* Continuous Animated Lime Vector (exact Sagana path, scaled to stay above bottom card) */}
+          {/* Continuous Animated Lime Vector (exact Sagana path, panned across 3 scenes) */}
           <div
-            className="absolute inset-x-0 top-12 z-[5] h-[420px] pointer-events-none transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] origin-top-left"
+            className="absolute inset-x-0 top-2 z-[5] h-[540px] pointer-events-none transition-transform duration-[2800ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ transform: `translateX(-${panX}px)` }}
           >
             <svg
-              width={Math.round(1360 * STAGE_SCALE)}
-              height={Math.round(600 * STAGE_SCALE)}
+              width="1360"
+              height="600"
               viewBox="0 0 1360 600"
               fill="none"
               className="overflow-visible"
@@ -411,8 +403,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             </svg>
           </div>
 
-          {/* Foreground Scene Cards (raised cleanly above the bottom card) */}
-          <div className="relative z-30 h-full flex items-end justify-center px-6 pb-16 pt-4 pointer-events-none">
+          {/* Foreground Scene Cards (z-10 behind bottom sheet, positioned higher on Y-axis) */}
+          <div className="absolute inset-x-0 bottom-44 z-10 flex justify-center px-6 pointer-events-none">
             {step === 0 && (
               <div
                 key="scene-0"
@@ -494,7 +486,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
         </div>
 
         {/* Bottom Dark Rounded Card (Sagana-inspired) */}
-        <div className="relative z-20 -mt-8 rounded-t-[42px] bg-[#1F1F1F] px-8 pt-6 pb-[max(1.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(0,0,0,0.55)] flex flex-col justify-between min-h-[340px]">
+        <div className="relative z-20 -mt-8 rounded-t-[42px] bg-[#1F1F1F] px-8 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(0,0,0,0.55)] flex flex-col justify-between min-h-[295px]">
           <div>
             {/* Eyebrow + Horizontal 3-Step Numbered Stepper */}
             <div className="flex items-center justify-between mb-4">
@@ -551,7 +543,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           </div>
 
           {/* Bottom Controls: Circular Back + Pill Next / Get Started */}
-          <div className="flex items-center justify-between pt-6">
+          <div className="flex items-center justify-between pt-3">
             {step > 0 ? (
               <button
                 type="button"
