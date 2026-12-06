@@ -174,11 +174,32 @@
 @keyframes splash-pop {
   0% {
     opacity: 0;
-    transform: scale(0.86) translateY(8px);
+    transform: scale(0.45) rotate(-8deg);
+    filter: blur(6px);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.1) rotate(1.5deg);
+    filter: blur(0);
+  }
+  80% {
+    transform: scale(0.96) rotate(-0.5deg);
   }
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: scale(1) rotate(0deg);
+    filter: blur(0);
+  }
+}
+
+@keyframes splash-ripple {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
   }
 }
 
@@ -195,7 +216,11 @@
 }
 
 .animate-splash-pop {
-  animation: splash-pop 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: splash-pop 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-splash-ripple {
+  animation: splash-ripple 950ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
 }
 
 .daan-custom-marker > div {

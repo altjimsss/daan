@@ -138,7 +138,7 @@ export function App() {
 
   // Brief branded splash screen on first load
   useEffect(() => {
-    const timer = setTimeout(() => setShowSplash(false), 950);
+    const timer = setTimeout(() => setShowSplash(false), 1150);
     return () => clearTimeout(timer);
   }, []);
 
@@ -240,13 +240,9 @@ export function App() {
 
   if (showSplash) {
     return (
-      <div className="min-h-dvh w-full max-w-[460px] mx-auto bg-[#B6FF00] text-[#101010] flex flex-col items-center justify-center p-6">
-        <div className="animate-splash-pop flex flex-col items-center">
-          <DaanLogo variant="mark" size={88} className="text-[#101010]" />
-          <h1 className="text-3xl font-extrabold tracking-tight mt-4">DAAN</h1>
-          <p className="text-xs font-bold uppercase tracking-widest mt-1 opacity-80">
-            Mabini, Batangas · Step-by-Step Commute
-          </p>
+      <div className="min-h-dvh w-full max-w-[460px] mx-auto bg-[#B6FF00] text-[#101010] flex items-center justify-center p-6">
+        <div className="animate-splash-pop flex items-center justify-center">
+          <DaanLogo variant="mark" size={112} className="text-[#101010]" />
         </div>
       </div>
     );
