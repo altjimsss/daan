@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -50,13 +50,80 @@ const PAGES: PageData[] = [
   },
 ];
 
-// Continuous winding road path spanning 3 horizontal viewports (1284 x 420)
-const ROAD_PATH_D =
-  'M 20 75 C 140 30, 210 155, 195 235 C 180 315, 290 360, 355 265 C 420 170, 510 120, 610 215 C 700 300, 650 385, 765 340 C 865 300, 895 155, 995 145 C 1095 135, 1110 290, 1245 255';
+// Exact cubic-bezier vector coordinates ported from altjimsss/Sagana
+const VINE1_RAW = [
+  20.0004, 20.2278,
+  20.0004, 20.2278, 246, 10.2279, 254.5, 122.728,
+  263, 235.228, 247.463, 286.228, 297.5, 312.228,
+  347.538, 338.228, 436.5, 326.228, 416, 229.228,
+  395.5, 132.228, 162.5, 143.228, 110.5, 253.228,
+  58.5004, 363.228, 114.5, 424.228, 184, 455.228,
+  253.5, 486.228, 426, 500.728, 426, 500.728,
+  426, 500.728, 460, 500.728, 460, 500.728,
+];
 
-const TOTAL_ROAD_LENGTH = 1850;
-const DRAW_TARGETS = [610, 1240, 1850];
-const PAN_OFFSETS = [0, 415, 830];
+const VINE2_RAW = [
+  20.0034, 478.5,
+  20.0034, 478.5, 176.503, 506.5, 239.503, 473.59,
+  302.503, 440.68, 530.503, 508.09, 389.503, 367.09,
+  248.503, 226.09, 463.503, 307.59, 425.003, 202.09,
+  386.503, 96.59, 246.503, 171.09, 164.003, 233.59,
+  81.5034, 296.09, 5.50336, 226.59, 95.0034, 82.0898,
+  184.503, -62.4103, 432.003, 90.5898, 432.003, 90.5898,
+];
+
+const VINE3_RAW = [
+  20.0052, 83.2502,
+  20.0052, 83.2502, 74.834, 106.436, 138.379, 344.847,
+  201.924, 583.257, 302.505, 367.25, 336.005, 308.75,
+  369.505, 250.25, 426.846, 126.25, 411.505, 77.2502,
+  396.164, 28.2502, 349.291, 32.8716, 316.005, 103.75,
+  282.72, 174.629, 256.505, -14.7498, 165.505, 25.7502,
+  74.5052, 66.2502, 258.005, 530.75, 435.505, 479.75,
+];
+
+const Y_PAD = 45.0;
+const INITIAL_OFFSET_X = -60.0;
+
+const SHIFT_0 = { dx: INITIAL_OFFSET_X, dy: Y_PAD };
+const SHIFT_1 = { dx: 439.9966 + INITIAL_OFFSET_X, dy: 22.228 + Y_PAD };
+const SHIFT_2 = { dx: 851.9948 + INITIAL_OFFSET_X, dy: 29.5676 + Y_PAD };
+
+const PAN_TARGETS = [0, 400, 812];
+
+function appendCubics(raw: number[], shift: { dx: number; dy: number }): string[] {
+  const cmds: string[] = [];
+  for (let i = 2; i < raw.length; i += 6) {
+    cmds.push(
+      `C ${raw[i] + shift.dx} ${raw[i + 1] + shift.dy}, ${raw[i + 2] + shift.dx} ${
+        raw[i + 3] + shift.dy
+      }, ${raw[i + 4] + shift.dx} ${raw[i + 5] + shift.dy}`
+    );
+  }
+  return cmds;
+}
+
+const ROAD_PATH_D = [
+  `M ${VINE1_RAW[0] + SHIFT_0.dx} ${VINE1_RAW[1] + SHIFT_0.dy}`,
+  ...appendCubics(VINE1_RAW, SHIFT_0),
+  ...appendCubics(VINE2_RAW, SHIFT_1),
+  ...appendCubics(VINE3_RAW, SHIFT_2),
+].join(' ');
+
+const SEG1_PATH_D = [
+  `M ${VINE1_RAW[0] + SHIFT_0.dx} ${VINE1_RAW[1] + SHIFT_0.dy}`,
+  ...appendCubics(VINE1_RAW, SHIFT_0),
+].join(' ');
+
+const SEG2_PATH_D = [
+  `M ${VINE2_RAW[0] + SHIFT_1.dx} ${VINE2_RAW[1] + SHIFT_1.dy}`,
+  ...appendCubics(VINE2_RAW, SHIFT_1),
+].join(' ');
+
+const SEG3_PATH_D = [
+  `M ${VINE3_RAW[0] + SHIFT_2.dx} ${VINE3_RAW[1] + SHIFT_2.dy}`,
+  ...appendCubics(VINE3_RAW, SHIFT_2),
+].join(' ');
 
 export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   gps,
@@ -64,12 +131,88 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   onComplete,
 }) => {
   const [step, setStep] = useState(0);
+  const [hasStartedDraw, setHasStartedDraw] = useState(false);
+  const [ratios, setRatios] = useState<[number, number, number]>([0.33, 0.66, 1]);
+  const [animNormalized, setAnimNormalized] = useState(0);
+  const [jeepPose, setJeepPose] = useState<{ x: number; y: number; angle: number; visible: boolean }>({
+    x: 0,
+    y: 0,
+    angle: 0,
+    visible: false,
+  });
+  const animRef = useRef<number | null>(null);
+  const currentNormRef = useRef(0);
+  const totalLenRef = useRef(4500);
+  const pathMeasureRef = useRef<SVGPathElement | null>(null);
+  const seg1Ref = useRef<SVGPathElement | null>(null);
+  const seg2Ref = useRef<SVGPathElement | null>(null);
+  const seg3Ref = useRef<SVGPathElement | null>(null);
+
   const current = PAGES[step];
   const isLast = Boolean(current.isLast);
 
-  const drawnLength = DRAW_TARGETS[step];
-  const dashOffset = Math.max(0, TOTAL_ROAD_LENGTH - drawnLength);
-  const panX = PAN_OFFSETS[step];
+  useEffect(() => {
+    if (pathMeasureRef.current && seg1Ref.current && seg2Ref.current) {
+      const l1 = seg1Ref.current.getTotalLength();
+      const l2 = seg2Ref.current.getTotalLength();
+      const total = pathMeasureRef.current.getTotalLength() || 1;
+      totalLenRef.current = total;
+      setRatios([l1 / total, (l1 + l2) / total, 1]);
+    }
+    const timer = setTimeout(() => setHasStartedDraw(true), 350);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Smoothly animate both the vector tip and the top-view jeepney along the path
+  useEffect(() => {
+    if (!hasStartedDraw) return;
+
+    const targetNorm = 1000 * ratios[step];
+    const startNorm = currentNormRef.current;
+    const duration = 1850;
+    const startDelay = 120;
+    const startTime = performance.now() + startDelay;
+
+    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+
+    const tick = (now: number) => {
+      if (now < startTime) {
+        animRef.current = requestAnimationFrame(tick);
+        return;
+      }
+
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      const eased = easeOutCubic(t);
+      const curNorm = startNorm + (targetNorm - startNorm) * eased;
+      currentNormRef.current = curNorm;
+      setAnimNormalized(curNorm);
+
+      if (pathMeasureRef.current) {
+        const total = totalLenRef.current;
+        const pxLen = (curNorm / 1000) * total;
+        const pt = pathMeasureRef.current.getPointAtLength(pxLen);
+        const prevPt = pathMeasureRef.current.getPointAtLength(Math.max(0, pxLen - 4));
+        const dx = pt.x - prevPt.x;
+        const dy = pt.y - prevPt.y;
+        // jeep-top.webp faces downward (+90deg in SVG space), so rotate by atan2 - 90
+        const deg = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
+        setJeepPose({ x: pt.x, y: pt.y, angle: deg, visible: curNorm > 2 });
+      }
+
+      if (t < 1) {
+        animRef.current = requestAnimationFrame(tick);
+      }
+    };
+
+    animRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (animRef.current !== null) cancelAnimationFrame(animRef.current);
+    };
+  }, [hasStartedDraw, step, ratios]);
+
+  const dashOffset = Math.max(0, 1000 - animNormalized);
+  const panX = useMemo(() => PAN_TARGETS[step], [step]);
 
   const handleNext = () => {
     if (isLast) {
@@ -86,13 +229,83 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   return (
     <div className="fixed inset-0 z-[800] bg-[#141414] flex justify-center animate-screen-enter">
       <div className="relative w-full max-w-[460px] h-dvh bg-[#1F1F1F] overflow-hidden flex flex-col">
-        {/* Top Dark Illustration & Continuous Winding Road Stage */}
-        <div
-          className="relative flex-1 min-h-[54%] overflow-hidden"
-          style={{
-            background: 'linear-gradient(180deg, #2A2A2A 0%, #2D2D2D 55%, #232323 100%)',
-          }}
-        >
+        {/* Top Dark Aesthetic Street-Grid + Continuous Winding Vector Stage */}
+        <div className="relative flex-1 min-h-[54%] overflow-hidden bg-[#1B1B1D]">
+          {/* Custom Zero-API-Key Minimalist Dark Street-Grid & Coastline SVG */}
+          <div
+            className="absolute inset-y-0 left-0 z-0 pointer-events-none transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ transform: `translateX(-${Math.round(panX * 0.45)}px)` }}
+          >
+            <svg
+              width="1200"
+              height="560"
+              viewBox="0 0 1200 560"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="opacity-90"
+            >
+              {/* Subtle architectural blocks */}
+              <rect x="40" y="60" width="110" height="75" rx="14" fill="#232326" />
+              <rect x="180" y="55" width="95" height="90" rx="14" fill="#222225" />
+              <rect x="75" y="175" width="130" height="80" rx="14" fill="#232326" />
+              <rect x="255" y="190" width="120" height="95" rx="16" fill="#222225" />
+              <rect x="425" y="75" width="140" height="85" rx="16" fill="#232326" />
+              <rect x="465" y="210" width="115" height="105" rx="16" fill="#222225" />
+              <rect x="630" y="105" width="125" height="90" rx="16" fill="#232326" />
+              <rect x="795" y="80" width="105" height="110" rx="16" fill="#222225" />
+
+              {/* Subtle Balayan Bay coastal contour on Panel 3 */}
+              <path
+                d="M 910 0 C 940 120, 880 230, 935 350 C 975 435, 950 500, 995 560 L 1200 560 L 1200 0 Z"
+                fill="#151817"
+              />
+              <path
+                d="M 910 0 C 940 120, 880 230, 935 350 C 975 435, 950 500, 995 560"
+                stroke="#B6FF00"
+                strokeOpacity="0.14"
+                strokeWidth="2"
+                strokeDasharray="6 8"
+              />
+
+              {/* Secondary street grid */}
+              <path
+                d="M 0 155 L 920 155 M 0 305 L 930 305 M 165 0 L 165 520 M 395 0 L 395 520 M 605 0 L 605 520 M 775 0 L 775 520"
+                stroke="#2B2B2F"
+                strokeWidth="1.5"
+              />
+
+              {/* Main arterial Mabini road lines */}
+              <path
+                d="M -20 90 C 140 95, 220 195, 395 195 C 570 195, 670 130, 930 220"
+                stroke="#35353A"
+                strokeWidth="6"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 240 0 C 245 140, 290 250, 260 440 M 540 0 C 535 160, 585 270, 560 440"
+                stroke="#323237"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+              />
+
+              {/* Faint lime intersection beacons */}
+              <circle cx="245" cy="155" r="18" stroke="#B6FF00" strokeOpacity="0.12" strokeWidth="1.5" />
+              <circle cx="245" cy="155" r="4" fill="#B6FF00" fillOpacity="0.3" />
+              <circle cx="558" cy="182" r="20" stroke="#B6FF00" strokeOpacity="0.12" strokeWidth="1.5" />
+              <circle cx="558" cy="182" r="4" fill="#B6FF00" fillOpacity="0.3" />
+              <circle cx="910" cy="215" r="22" stroke="#B6FF00" strokeOpacity="0.16" strokeWidth="1.5" />
+              <circle cx="910" cy="215" r="4.5" fill="#B6FF00" fillOpacity="0.35" />
+            </svg>
+          </div>
+          {/* Soft Dark Vignette Overlay so the neon-lime vector pops */}
+          <div
+            className="absolute inset-0 z-[1] pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(24,24,26,0.68) 0%, rgba(24,24,26,0.18) 48%, rgba(31,31,31,0.92) 100%)',
+            }}
+          />
+
           {/* Top Brand + Skip */}
           <div className="relative z-20 flex items-center justify-between px-6 pt-[max(1rem,env(safe-area-inset-top))]">
             <div className="flex items-center gap-2">
@@ -110,87 +323,125 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             )}
           </div>
 
-          {/* Continuous Animated Lime Road SVG (panned across 3 scenes) */}
+          {/* Continuous Animated Lime Vector (exact Sagana path, panned across 3 scenes) */}
           <div
-            className="absolute inset-x-0 top-10 h-[360px] pointer-events-none transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]"
+            className="absolute inset-x-0 top-2 z-[5] h-[540px] pointer-events-none transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ transform: `translateX(-${panX}px)` }}
           >
             <svg
-              width="1320"
-              height="380"
-              viewBox="0 0 1320 380"
+              width="1360"
+              height="600"
+              viewBox="0 0 1360 600"
               fill="none"
               className="overflow-visible"
             >
-              {/* Subtle dark road shadow */}
-              <path
-                d={ROAD_PATH_D}
-                stroke="rgba(0,0,0,0.35)"
-                strokeWidth="44"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                transform="translate(0, 6)"
-              />
-              {/* Main DAAN Neon Lime Road */}
-              <path
-                d={ROAD_PATH_D}
-                stroke="#B6FF00"
-                strokeWidth="34"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeDasharray={TOTAL_ROAD_LENGTH}
-                strokeDashoffset={dashOffset}
-                style={{
-                  transition: 'stroke-dashoffset 750ms cubic-bezier(0.32, 0.72, 0, 1)',
-                }}
-              />
-              {/* Dashed center lane markings */}
-              <path
-                d={ROAD_PATH_D}
-                stroke="#101010"
-                strokeWidth="2.5"
-                strokeDasharray="10 12"
-                strokeLinecap="round"
-                opacity="0.35"
-              />
+              {/* Hidden measurement paths */}
+              <path ref={pathMeasureRef} d={ROAD_PATH_D} stroke="none" fill="none" />
+              <path ref={seg1Ref} d={SEG1_PATH_D} stroke="none" fill="none" />
+              <path ref={seg2Ref} d={SEG2_PATH_D} stroke="none" fill="none" />
+              <path ref={seg3Ref} d={SEG3_PATH_D} stroke="none" fill="none" />
+
+              <defs>
+                <mask id="daan-road-reveal" maskUnits="userSpaceOnUse">
+                  <path
+                    d={ROAD_PATH_D}
+                    pathLength={1000}
+                    stroke="#FFFFFF"
+                    strokeWidth="56"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeDasharray={1000}
+                    strokeDashoffset={dashOffset}
+                  />
+                </mask>
+              </defs>
+
+              <g mask="url(#daan-road-reveal)">
+                {/* Subtle dark shadow */}
+                <path
+                  d={ROAD_PATH_D}
+                  stroke="rgba(0,0,0,0.35)"
+                  strokeWidth="46"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  transform="translate(0, 6)"
+                />
+                {/* Main DAAN Neon Lime Vector */}
+                <path
+                  d={ROAD_PATH_D}
+                  stroke="#B6FF00"
+                  strokeWidth="38"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* Dashed center markings */}
+                <path
+                  d={ROAD_PATH_D}
+                  stroke="#101010"
+                  strokeWidth="2.5"
+                  strokeDasharray="10 12"
+                  strokeLinecap="round"
+                  opacity="0.32"
+                />
+              </g>
+
+              {/* Top-view Jeepney trailing the road at the tip of the vector */}
+              {jeepPose.visible && (
+                <g
+                  transform={`translate(${jeepPose.x}, ${jeepPose.y}) rotate(${jeepPose.angle})`}
+                >
+                  <image
+                    href="/jeep-top.webp"
+                    x={-26}
+                    y={-40}
+                    width={52}
+                    height={80}
+                    preserveAspectRatio="xMidYMid meet"
+                  />
+                </g>
+              )}
             </svg>
           </div>
 
-          {/* Foreground Scene Cards (one per step) */}
-          <div className="relative z-10 h-full flex items-center justify-center px-6 pb-8 pt-4">
+          {/* Foreground Scene Cards (tucked cleanly at bottom of map stage so hoops stay visible) */}
+          <div className="relative z-10 h-full flex items-end justify-center px-6 pb-12 pt-4 pointer-events-none">
             {step === 0 && (
               <div
                 key="scene-0"
-                className="w-full max-w-[300px] rounded-3xl bg-[#1F1F1F]/90 backdrop-blur-md border border-white/10 p-4 shadow-2xl animate-screen-enter"
+                className="pointer-events-auto w-full max-w-[310px] rounded-2xl bg-[#141416]/85 backdrop-blur-md border border-white/10 px-4 py-3 shadow-2xl animate-screen-enter flex items-center justify-between gap-3"
               >
-                <div className="flex items-center justify-between mb-3">
+                <div className="min-w-0">
                   <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#B6FF00]">
                     Mabini, Batangas
                   </span>
-                  <Navigation className="w-4 h-4 text-[#B6FF00]" />
+                  <p className="text-sm font-extrabold text-white truncate">
+                    Jollibee Crossing → Anilao Pier
+                  </p>
+                  <p className="text-[11px] text-[#B0B0B0]">
+                    Walk 2m · Tricycle 12m · ₱45
+                  </p>
                 </div>
-                <p className="text-base font-extrabold text-white">Poblacion → Anilao Pier</p>
-                <p className="text-xs text-[#B0B0B0] mt-1">
-                  Walk 3m · Jeepney 11m · ₱15 pamasahe
-                </p>
+                <div className="w-9 h-9 rounded-full bg-[#B6FF00] text-[#101010] flex items-center justify-center shrink-0">
+                  <Navigation className="w-4 h-4 stroke-[2.5]" />
+                </div>
               </div>
             )}
 
             {step === 1 && (
               <div
                 key="scene-1"
-                className="w-full max-w-[300px] rounded-3xl bg-[#1F1F1F]/90 backdrop-blur-md border border-white/10 p-4 shadow-2xl space-y-2.5 animate-screen-enter"
+                className="pointer-events-auto w-full max-w-[310px] rounded-2xl bg-[#141416]/85 backdrop-blur-md border border-white/10 px-4 py-3 shadow-2xl space-y-2 animate-screen-enter"
               >
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#B6FF00] text-[#101010] px-2.5 py-0.5 text-[11px] font-extrabold">
                     <Bus className="w-3 h-3" />
-                    <span>Jeepney · San Teodoro</span>
+                    <span>Crossing TODA → Anilao</span>
                   </span>
-                  <span className="text-xs font-extrabold text-[#B6FF00]">₱15</span>
+                  <span className="text-xs font-extrabold text-[#B6FF00]">₱45</span>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-white font-semibold">
                   <Bell className="w-3.5 h-3.5 text-[#B6FF00] shrink-0" />
-                  <span>"Approaching your babaan!"</span>
+                  <span>"You're approaching Anilao Pier!"</span>
                 </div>
               </div>
             )}
@@ -198,12 +449,12 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             {step === 2 && (
               <div
                 key="scene-2"
-                className="w-full max-w-[300px] rounded-3xl bg-[#1F1F1F]/90 backdrop-blur-md border border-white/10 p-4 shadow-2xl space-y-2.5 animate-screen-enter"
+                className="pointer-events-auto w-full max-w-[310px] rounded-2xl bg-[#141416]/85 backdrop-blur-md border border-white/10 px-4 py-3 shadow-2xl space-y-2 animate-screen-enter"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-[#B6FF00] text-[#101010] flex items-center justify-center">
-                      <Radio className="w-4 h-4" />
+                    <div className="w-7 h-7 rounded-full bg-[#B6FF00] text-[#101010] flex items-center justify-center">
+                      <Radio className="w-3.5 h-3.5" />
                     </div>
                     <div>
                       <p className="text-xs font-extrabold text-white">Live Location Share</p>
@@ -215,7 +466,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 <button
                   type="button"
                   onClick={onRequestGps}
-                  className="w-full rounded-xl bg-white/10 hover:bg-white/15 px-3 py-2 flex items-center justify-between text-left active:scale-[0.98] transition-all"
+                  className="w-full rounded-xl bg-white/10 hover:bg-white/15 px-3 py-1.5 flex items-center justify-between text-left active:scale-[0.98] transition-all"
                 >
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white">
                     <LocateFixed className="w-3.5 h-3.5 text-[#B6FF00]" />
