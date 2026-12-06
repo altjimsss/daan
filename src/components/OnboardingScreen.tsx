@@ -1,22 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bell,
-  Bus,
-  Check,
-  LocateFixed,
-  MapPin,
-  Navigation,
-  Radio,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { DaanLogo } from '@/components/DaanLogo';
 import { cn } from '@/lib/utils';
 import type { GpsState } from '@/types/daan';
 
 interface OnboardingScreenProps {
-  gps: GpsState;
-  onRequestGps: () => void;
+  gps?: GpsState;
+  onRequestGps?: () => void;
   onComplete: () => void;
 }
 
@@ -126,8 +116,6 @@ const SEG3_PATH_D = [
 ].join(' ');
 
 export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
-  gps,
-  onRequestGps,
   onComplete,
 }) => {
   const [step, setStep] = useState(0);
@@ -403,84 +391,33 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             </svg>
           </div>
 
-          {/* Foreground Scene Cards (z-10 behind bottom sheet, positioned higher on Y-axis) */}
-          <div className="absolute inset-x-0 bottom-44 z-10 flex justify-center px-6 pointer-events-none">
+          {/* Foreground Stickers (z-10 behind bottom sheet, positioned cleanly in stage) */}
+          <div className="absolute inset-x-0 bottom-8 z-10 flex justify-center px-6 pointer-events-none">
             {step === 0 && (
-              <div
-                key="scene-0"
-                className="pointer-events-auto w-full max-w-[310px] rounded-2xl bg-[#141416]/85 backdrop-blur-md border border-white/10 px-4 py-3 shadow-2xl animate-screen-enter flex items-center justify-between gap-3"
-              >
-                <div className="min-w-0">
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#B6FF00]">
-                    Mabini, Batangas
-                  </span>
-                  <p className="text-sm font-extrabold text-white truncate">
-                    Jollibee Crossing → Anilao Pier
-                  </p>
-                  <p className="text-[11px] text-[#B0B0B0]">
-                    Walk 2m · Tricycle 12m · ₱45
-                  </p>
-                </div>
-                <div className="w-9 h-9 rounded-full bg-[#B6FF00] text-[#101010] flex items-center justify-center shrink-0">
-                  <Navigation className="w-4 h-4 stroke-[2.5]" />
-                </div>
-              </div>
+              <img
+                key="sticker-0"
+                src="/onboard-1.webp"
+                alt="Commuter checking DAAN route"
+                className="w-[235px] h-auto object-contain animate-screen-enter select-none"
+              />
             )}
 
             {step === 1 && (
-              <div
-                key="scene-1"
-                className="pointer-events-auto w-full max-w-[310px] rounded-2xl bg-[#141416]/85 backdrop-blur-md border border-white/10 px-4 py-3 shadow-2xl space-y-2 animate-screen-enter"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#B6FF00] text-[#101010] px-2.5 py-0.5 text-[11px] font-extrabold">
-                    <Bus className="w-3 h-3" />
-                    <span>Crossing TODA → Anilao</span>
-                  </span>
-                  <span className="text-xs font-extrabold text-[#B6FF00]">₱45</span>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-white font-semibold">
-                  <Bell className="w-3.5 h-3.5 text-[#B6FF00] shrink-0" />
-                  <span>"You're approaching Anilao Pier!"</span>
-                </div>
-              </div>
+              <img
+                key="sticker-1"
+                src="/onboard-2.webp"
+                alt="Tricycle, jeepney, and bus"
+                className="w-[265px] h-auto object-contain animate-screen-enter select-none"
+              />
             )}
 
             {step === 2 && (
-              <div
-                key="scene-2"
-                className="pointer-events-auto w-full max-w-[310px] rounded-2xl bg-[#141416]/85 backdrop-blur-md border border-white/10 px-4 py-3 shadow-2xl space-y-2 animate-screen-enter"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-[#B6FF00] text-[#101010] flex items-center justify-center">
-                      <Radio className="w-3.5 h-3.5" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-extrabold text-white">Live Location Share</p>
-                      <p className="text-[10px] text-[#B0B0B0]">OpenStreetMap + GPS</p>
-                    </div>
-                  </div>
-                  <MapPin className="w-4 h-4 text-[#B6FF00]" />
-                </div>
-                <button
-                  type="button"
-                  onClick={onRequestGps}
-                  className="w-full rounded-xl bg-white/10 hover:bg-white/15 px-3 py-1.5 flex items-center justify-between text-left active:scale-[0.98] transition-all"
-                >
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white">
-                    <LocateFixed className="w-3.5 h-3.5 text-[#B6FF00]" />
-                    <span>
-                      {gps.status === 'active'
-                        ? 'GPS Location Active'
-                        : 'Enable GPS (Optional)'}
-                    </span>
-                  </span>
-                  {gps.status === 'active' && (
-                    <Check className="w-3.5 h-3.5 text-[#B6FF00]" />
-                  )}
-                </button>
-              </div>
+              <img
+                key="sticker-2"
+                src="/onboard-3.webp"
+                alt="Live location sharing on DAAN"
+                className="w-[240px] h-auto object-contain animate-screen-enter select-none"
+              />
             )}
           </div>
         </div>
