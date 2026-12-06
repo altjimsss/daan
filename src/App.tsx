@@ -28,10 +28,7 @@ import type {
 
 export function App() {
   const [showSplash, setShowSplash] = useState(true);
-  const [showOnboarding, setShowOnboarding] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return localStorage.getItem('daan_onboarding_done') !== '1';
-  });
+  const [showOnboarding, setShowOnboarding] = useState(true);
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isNavigating, setIsNavigating] = useState(false);
@@ -238,11 +235,6 @@ export function App() {
   };
 
   const handleCompleteOnboarding = () => {
-    try {
-      localStorage.setItem('daan_onboarding_done', '1');
-    } catch {
-      // Ignore storage errors
-    }
     setShowOnboarding(false);
   };
 

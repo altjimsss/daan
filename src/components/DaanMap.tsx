@@ -251,27 +251,34 @@ export const DaanMap: React.FC<DaanMapProps> = ({
             : '#101010';
         const pinFg =
           seg.mode === 'jeepney' || seg.mode === 'walk' ? '#101010' : '#B6FF00';
-        const pinBorder = seg.mode === 'walk' ? '#101010' : '#FFFFFF';
-        const pinSize = isCurrentTargetStop ? 34 : 28;
+        const pinRing = seg.mode === 'walk' ? '#FFFFFF' : '#FFFFFF';
+        const pinSize = isCurrentTargetStop ? 36 : 32;
 
         const stopIcon = L.divIcon({
           className: 'daan-custom-marker',
-          html: `<div class="${
-            isCurrentTargetStop ? 'daan-pin-bounce' : ''
-          }" style="
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            width:${pinSize}px;
-            height:${pinSize}px;
-            border-radius:9999px;
-            background:${pinBg};
-            color:${pinFg};
-            border:2.5px solid ${pinBorder};
-            box-shadow:0 4px 12px rgba(16,16,16,0.25), 0 0 0 1px rgba(16,16,16,0.12);
-          ">${modeIconSvg}</div>`,
+          html: `
+            <div class="${isCurrentTargetStop ? 'daan-pin-bounce' : ''}" style="display:flex;align-items:center;justify-content:center;width:${pinSize}px;height:${pinSize}px;">
+              <div style="
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                width:${pinSize}px;
+                height:${pinSize}px;
+                border-radius:9999px 9999px 9999px 4px;
+                transform:rotate(-45deg);
+                background:${pinBg};
+                color:${pinFg};
+                border:2.5px solid ${pinRing};
+                box-shadow:0 6px 16px rgba(16,16,16,0.22), 0 0 0 1px rgba(16,16,16,0.08);
+              ">
+                <div style="transform:rotate(45deg);display:flex;align-items:center;justify-content:center;">
+                  ${modeIconSvg}
+                </div>
+              </div>
+            </div>
+          `,
           iconSize: [pinSize, pinSize],
-          iconAnchor: [pinSize / 2, pinSize / 2],
+          iconAnchor: [pinSize / 2, pinSize],
         });
         L.marker(startPt, { icon: stopIcon })
           .bindTooltip(`${seg.order}. ${seg.mode.toUpperCase()} · ${seg.boardingPoint}`, {

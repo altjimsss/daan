@@ -582,7 +582,7 @@ export const NavigateScreen: React.FC<NavigateScreenProps> = ({
             type="button"
             size="lg"
             onClick={handleStart}
-            className="flex-1 font-extrabold shadow-[0_6px_18px_rgba(182,255,0,0.35)]"
+            className="flex-1 font-extrabold shadow-none"
           >
             <Navigation className="w-4 h-4 stroke-[2.5]" />
             <span>Start Step-by-Step Guide</span>
