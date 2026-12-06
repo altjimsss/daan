@@ -167,7 +167,13 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   useEffect(() => {
     if (!hasStartedDraw) return;
 
-    const targetNorm = 1000 * ratios[step];
+    // Stop slightly before the off-screen/under-card tail on each slide so the jeepney stays clearly visible
+    const visibleStops: [number, number, number] = [
+      ratios[0] * 0.78,
+      ratios[0] + (ratios[1] - ratios[0]) * 0.86,
+      ratios[1] + (1 - ratios[1]) * 0.82,
+    ];
+    const targetNorm = 1000 * visibleStops[step];
     const startNorm = currentNormRef.current;
     const duration = 1850;
     const startDelay = 120;
@@ -211,8 +217,10 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
     };
   }, [hasStartedDraw, step, ratios]);
 
+  // Scale vector cleanly into the visible upper map stage so the jeepney never hides behind the bottom card
+  const STAGE_SCALE = 0.72;
   const dashOffset = Math.max(0, 1000 - animNormalized);
-  const panX = useMemo(() => PAN_TARGETS[step], [step]);
+  const panX = useMemo(() => PAN_TARGETS[step] * STAGE_SCALE, [step]);
 
   const handleNext = () => {
     if (isLast) {
@@ -323,14 +331,14 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             )}
           </div>
 
-          {/* Continuous Animated Lime Vector (exact Sagana path, panned across 3 scenes) */}
+          {/* Continuous Animated Lime Vector (exact Sagana path, scaled to stay above bottom card) */}
           <div
-            className="absolute inset-x-0 top-2 z-[5] h-[540px] pointer-events-none transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="absolute inset-x-0 top-12 z-[5] h-[420px] pointer-events-none transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] origin-top-left"
             style={{ transform: `translateX(-${panX}px)` }}
           >
             <svg
-              width="1360"
-              height="600"
+              width={Math.round(1360 * STAGE_SCALE)}
+              height={Math.round(600 * STAGE_SCALE)}
               viewBox="0 0 1360 600"
               fill="none"
               className="overflow-visible"
@@ -392,10 +400,10 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 >
                   <image
                     href="/jeep-top.webp"
-                    x={-26}
-                    y={-40}
-                    width={52}
-                    height={80}
+                    x={-32}
+                    y={-48}
+                    width={64}
+                    height={96}
                     preserveAspectRatio="xMidYMid meet"
                   />
                 </g>
@@ -403,8 +411,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             </svg>
           </div>
 
-          {/* Foreground Scene Cards (tucked cleanly at bottom of map stage so hoops stay visible) */}
-          <div className="relative z-10 h-full flex items-end justify-center px-6 pb-12 pt-4 pointer-events-none">
+          {/* Foreground Scene Cards (raised cleanly above the bottom card) */}
+          <div className="relative z-30 h-full flex items-end justify-center px-6 pb-16 pt-4 pointer-events-none">
             {step === 0 && (
               <div
                 key="scene-0"
@@ -560,10 +568,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             <button
               type="button"
               onClick={handleNext}
-              className={cn(
-                'h-[56px] w-[165px] rounded-full font-bold text-[15px] text-[#101010] flex items-center justify-center gap-2 transition-all active:scale-95 shadow-[0_6px_20px_rgba(182,255,0,0.3)]',
-                isLast ? 'bg-[#B6FF00]' : 'bg-[#9ABF2E] hover:bg-[#B6FF00]'
-              )}
+              className="h-[56px] w-[165px] rounded-full font-bold text-[15px] text-[#101010] bg-[#B6FF00] hover:bg-[#B6FF00]/90 flex items-center justify-center gap-2 transition-transform active:scale-95 shadow-none"
             >
               <span>{isLast ? 'Get Started' : 'Next'}</span>
               {isLast && <ArrowRight className="w-4 h-4 stroke-[2.5] animate-pulse" />}
