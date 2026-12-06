@@ -230,67 +230,75 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
               viewBox="0 0 1200 560"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="opacity-90"
+              className="opacity-100"
             >
-              {/* Subtle architectural blocks */}
-              <rect x="40" y="60" width="110" height="75" rx="14" fill="#232326" />
-              <rect x="180" y="55" width="95" height="90" rx="14" fill="#222225" />
-              <rect x="75" y="175" width="130" height="80" rx="14" fill="#232326" />
-              <rect x="255" y="190" width="120" height="95" rx="16" fill="#222225" />
-              <rect x="425" y="75" width="140" height="85" rx="16" fill="#232326" />
-              <rect x="465" y="210" width="115" height="105" rx="16" fill="#222225" />
-              <rect x="630" y="105" width="125" height="90" rx="16" fill="#232326" />
-              <rect x="795" y="80" width="105" height="110" rx="16" fill="#222225" />
+              {/* Crisp architectural blocks */}
+              <rect x="40" y="60" width="110" height="75" rx="14" fill="#27272C" stroke="#36363E" strokeWidth="1" />
+              <rect x="180" y="55" width="95" height="90" rx="14" fill="#25252A" stroke="#36363E" strokeWidth="1" />
+              <rect x="75" y="175" width="130" height="80" rx="14" fill="#27272C" stroke="#36363E" strokeWidth="1" />
+              <rect x="255" y="190" width="120" height="95" rx="16" fill="#25252A" stroke="#36363E" strokeWidth="1" />
+              <rect x="425" y="75" width="140" height="85" rx="16" fill="#27272C" stroke="#36363E" strokeWidth="1" />
+              <rect x="465" y="210" width="115" height="105" rx="16" fill="#25252A" stroke="#36363E" strokeWidth="1" />
+              <rect x="630" y="105" width="125" height="90" rx="16" fill="#27272C" stroke="#36363E" strokeWidth="1" />
+              <rect x="795" y="80" width="105" height="110" rx="16" fill="#25252A" stroke="#36363E" strokeWidth="1" />
 
-              {/* Subtle Balayan Bay coastal contour on Panel 3 */}
+              {/* Balayan Bay coastal contour on Panel 3 */}
               <path
                 d="M 910 0 C 940 120, 880 230, 935 350 C 975 435, 950 500, 995 560 L 1200 560 L 1200 0 Z"
-                fill="#151817"
+                fill="#141918"
               />
               <path
                 d="M 910 0 C 940 120, 880 230, 935 350 C 975 435, 950 500, 995 560"
                 stroke="#B6FF00"
-                strokeOpacity="0.14"
-                strokeWidth="2"
+                strokeOpacity="0.28"
+                strokeWidth="2.5"
                 strokeDasharray="6 8"
               />
 
-              {/* Secondary street grid */}
+              {/* Noticeable street grid */}
               <path
                 d="M 0 155 L 920 155 M 0 305 L 930 305 M 165 0 L 165 520 M 395 0 L 395 520 M 605 0 L 605 520 M 775 0 L 775 520"
-                stroke="#2B2B2F"
-                strokeWidth="1.5"
+                stroke="#3A3A42"
+                strokeWidth="2"
               />
 
               {/* Main arterial Mabini road lines */}
               <path
                 d="M -20 90 C 140 95, 220 195, 395 195 C 570 195, 670 130, 930 220"
-                stroke="#35353A"
-                strokeWidth="6"
+                stroke="#4B4B55"
+                strokeWidth="7.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M -20 90 C 140 95, 220 195, 395 195 C 570 195, 670 130, 930 220"
+                stroke="#B6FF00"
+                strokeOpacity="0.18"
+                strokeWidth="1.5"
+                strokeDasharray="6 8"
                 strokeLinecap="round"
               />
               <path
                 d="M 240 0 C 245 140, 290 250, 260 440 M 540 0 C 535 160, 585 270, 560 440"
-                stroke="#323237"
-                strokeWidth="4.5"
+                stroke="#44444D"
+                strokeWidth="5.5"
                 strokeLinecap="round"
               />
 
-              {/* Faint lime intersection beacons */}
-              <circle cx="245" cy="155" r="18" stroke="#B6FF00" strokeOpacity="0.12" strokeWidth="1.5" />
-              <circle cx="245" cy="155" r="4" fill="#B6FF00" fillOpacity="0.3" />
-              <circle cx="558" cy="182" r="20" stroke="#B6FF00" strokeOpacity="0.12" strokeWidth="1.5" />
-              <circle cx="558" cy="182" r="4" fill="#B6FF00" fillOpacity="0.3" />
-              <circle cx="910" cy="215" r="22" stroke="#B6FF00" strokeOpacity="0.16" strokeWidth="1.5" />
-              <circle cx="910" cy="215" r="4.5" fill="#B6FF00" fillOpacity="0.35" />
+              {/* Lime intersection beacons */}
+              <circle cx="245" cy="155" r="18" stroke="#B6FF00" strokeOpacity="0.26" strokeWidth="1.5" />
+              <circle cx="245" cy="155" r="4.5" fill="#B6FF00" fillOpacity="0.55" />
+              <circle cx="558" cy="182" r="20" stroke="#B6FF00" strokeOpacity="0.26" strokeWidth="1.5" />
+              <circle cx="558" cy="182" r="4.5" fill="#B6FF00" fillOpacity="0.55" />
+              <circle cx="910" cy="215" r="22" stroke="#B6FF00" strokeOpacity="0.3" strokeWidth="1.5" />
+              <circle cx="910" cy="215" r="5" fill="#B6FF00" fillOpacity="0.6" />
             </svg>
           </div>
-          {/* Soft Dark Vignette Overlay so the neon-lime vector pops */}
+          {/* Soft Dark Vignette Overlay (lighter so map details stay clearly visible) */}
           <div
             className="absolute inset-0 z-[1] pointer-events-none"
             style={{
               background:
-                'linear-gradient(180deg, rgba(24,24,26,0.68) 0%, rgba(24,24,26,0.18) 48%, rgba(31,31,31,0.92) 100%)',
+                'linear-gradient(180deg, rgba(24,24,26,0.42) 0%, rgba(24,24,26,0.08) 48%, rgba(31,31,31,0.78) 100%)',
             }}
           />
 
